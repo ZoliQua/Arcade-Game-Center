@@ -35,6 +35,9 @@ const REPOS = {
   solitaire: { dir: 'Solitaire-Game', name: 'Solitaire' },
   ulti: { dir: 'Ulti-Game', name: 'Ulti', logicDir: 'src/engine' },
   snapszer: { dir: 'Snapszer-Game', name: 'Snapszer', logicDir: 'src/engine' },
+  dama: { dir: 'Checkers-Game', name: 'Checkers' },
+  sudoku: { dir: 'Sudoku-Game', name: 'Sudoku' },
+  nonogram: { dir: 'Nonogram-Game', name: 'Nonogram' },
   center: { dir: 'Arcade-Game-Center', name: 'Arcade-Game-Center', monorepo: true },
 };
 

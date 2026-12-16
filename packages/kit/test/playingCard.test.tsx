@@ -53,8 +53,8 @@ describe('new game registry entries', () => {
 });
 
 describe('snapszer registry entry', () => {
-  it('fifteen games, Snapszer named in every language', () => {
-    expect(ARCADE_GAMES).toHaveLength(15);
+  it('eighteen games, Snapszer named in every language', () => {
+    expect(ARCADE_GAMES).toHaveLength(18);
     expect(gameName('snapszer', 'de')).toBe('Schnapsen');
     expect(gameName('snapszer', 'hu')).toBe('Snapszer');
     expect(gameName('snapszer', 'en')).toBe('Snapszer');

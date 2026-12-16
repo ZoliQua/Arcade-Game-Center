@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { act, fireEvent, render, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyLang, LANG_EVENT, LANG_KEY, LANGS, readLang, type Messages } from '../src/i18n';
@@ -149,6 +152,23 @@ describe('registry and format', () => {
       expect(g.tagline).toBe(gameTagline(g.id, 'en'));
       expect(gameTagline(g.id, 'hu')).not.toBe(gameTagline(g.id, 'en'));
     }
+  });
+
+  it('registers Dáma, Sudoku and Nonogram with taglines and accent colours', () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/arcade.css'), 'utf8');
+    const ids = ARCADE_GAMES.map((g) => g.id);
+    for (const id of ['dama', 'sudoku', 'nonogram'] as const) {
+      expect(ids).toContain(id);
+      const g = ARCADE_GAMES.find((x) => x.id === id)!;
+      for (const l of LANGS) expect(gameTagline(id, l).trim().length).toBeGreaterThan(10);
+      expect(css).toContain(`${g.colorVar}:`);
+      expect(g.repo).toMatch(/^https:\/\/github\.com\/ZoliQua\/.+-Game$/);
+    }
+    expect(gameName('dama', 'hu')).toBe('Dáma');
+    expect(gameName('dama', 'de')).toBe('Dame');
+    expect(gameName('dama', 'en')).toBe('Checkers');
+    expect(gameName('sudoku', 'hu')).toBe('Szudoku');
+    expect(gameName('nonogram', 'de')).toBe('Nonogramm');
   });
 
   it('formats numbers with the locale grouping', () => {
