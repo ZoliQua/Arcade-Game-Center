@@ -9,8 +9,8 @@
 
 **English** · [Deutsch](README.de.md) · [Magyar](README.hu.md)
 
-One portal for fifteen browser games — **Tetris, Snake, 2048, Pac-Man, Gomoku, Tic-Tac-Toe, Breakout, Space Invaders,
-Connect Four, Nut Sort, Texas Hold'em, Minesweeper, Solitaire, Ulti and Snapszer** — with one design
+One portal for eighteen browser games — **Tetris, Snake, 2048, Pac-Man, Gomoku, Tic-Tac-Toe, Breakout, Space Invaders,
+Connect Four, Nut Sort, Texas Hold'em, Minesweeper, Solitaire, Ulti, Snapszer, Checkers, Sudoku and Nonogram** — with one design
 system, one scoring model, autosave & resume, live attract-mode demos on the home page and a global leaderboard.
 Every game has its rules one tap away, can be finished early onto the leaderboard, and plays by touch and in full screen
 on a phone. Every game is also its **own repository** that builds and runs standalone.
@@ -60,6 +60,9 @@ Live: **https://dulzoltan.hu/arcade/**
 | ♠️ Solitaire | [Solitaire-Game](https://github.com/ZoliQua/Solitaire-Game) | Cards — Klondike, Spider and FreeCell with hints, undo and auto-complete | `apps/solitaire` |
 | 🎴 Ulti | [Ulti-Game](https://github.com/ZoliQua/Ulti-Game) | Cards — the Hungarian three-player classic vs. two bots, Tell deck redrawn after 1835 | `apps/ulti` |
 | 🂡 Snapszer | [Snapszer-Game](https://github.com/ZoliQua/Snapszer-Game) | Cards — the Hungarian race to 66 for two or three players, marriages, closing, kontra | `apps/snapszer` |
+| ♟️ Checkers | [Checkers-Game](https://github.com/ZoliQua/Checkers-Game) | Strategy — Hungarian 8×8 and International 10×10 draughts vs. an α-β AI or a friend | `apps/dama` |
+| 🔳 Sudoku | [Sudoku-Game](https://github.com/ZoliQua/Sudoku-Game) | Logic — freshly generated unique puzzles in four difficulties, pencil marks, undo, hints | `apps/sudoku` |
+| 🖼️ Nonogram | [Nonogram-Game](https://github.com/ZoliQua/Nonogram-Game) | Logic — picture puzzles in 10×10, 15×15 and 20×20, a dental picture set, every one line-solvable | `apps/nonogram` |
 
 ## ✨ Features
 
@@ -71,7 +74,7 @@ Live: **https://dulzoltan.hu/arcade/**
 - 🏆 **One scoring model** — every finished run is recorded once with the same rules (best, plays, wins, total score, play time); duel games share one round-score formula
 - 🧭 **Hash routing** — `#/play/snake`, `#/leaderboard`, `#/settings`: reloads, bookmarks and the back button just work
 - 🌍 **Three languages** — English, Hungarian and German in every game and the portal, from the top bar or settings; `?lang=en|hu|de` hands the language over from a link, and numbers follow the locale's grouping
-- 🦷 **Dental mode** — a „Fogas mód” / "Dental mode" / „Zahnmodus” toggle, off by default (or `?dental=1`), shared by the portal and all fifteen games, each re-skinned with teeth, toothbrushes and toothpaste; presentation only
+- 🦷 **Dental mode** — a „Fogas mód” / "Dental mode" / „Zahnmodus” toggle, off by default (or `?dental=1`), shared by the portal and all eighteen games, each re-skinned with teeth, toothbrushes and toothpaste; presentation only
 - 🌗 **One design system** — tokens and `arc-*` components shared by the portal and every game, dark & light theme (**T**), synced across tabs
 - 📊 **Live header** — status, score and run time come straight from the mounted game
 - 🌍 **Global leaderboard** — small PHP + MySQL API with rate limiting and sanity caps
@@ -94,7 +97,7 @@ npm run dev:game @arcade/gomoku   # any game on its own, straight from apps/
 apps/
   portal/        @arcade/portal    the user-facing Vite app (landing, play, leaderboard, settings)
   tetris/ snake/ 2048/ pacman/ gomoku/ tictactoe/ breakout/ invaders/ connect4/ nutsort/ holdem/
-  minesweeper/ solitaire/ ulti/ snapszer/
+  minesweeper/ solitaire/ ulti/ snapszer/ dama/ sudoku/ nonogram/
                  @arcade/<id>      mirror of each standalone repo: src/, index.html, public/, vite.config.ts
 packages/
   kit/           @arcade/kit       shared runtime: stats, sessions, theme, hooks, touch, full screen, rules, finish, Hungarian deck, arcade.css

@@ -25,6 +25,26 @@ server rewrites.
 
 The first request creates the table automatically.
 
+### Upgrading to v3.3 (eighteen games)
+
+Add Checkers (`dama`), Sudoku and Nonogram to the live `_config.php` `max_score` map, otherwise their scores are rejected
+with `unknown_game` (Checkers: a hard International 10×10 win without losing a piece, 500 × 2 × 1.5; Sudoku: Expert solved
+on par without mistakes or hints; Nonogram: a 20×20 picture solved on par without mistakes or hints):
+
+```php
+'dama'        => 1500,
+'sudoku'      => 4000,
+'nonogram'    => 3000,
+```
+
+Upload the whole `apps/portal/dist/` (`--delete` replaces the old bundle). Before uploading, run the headless iPhone smoke
+run over the build:
+
+```bash
+npm run build
+CHROMIUM_PATH=/path/to/chrome-headless-shell node scripts/mobile-smoke.mjs   # 18 lines, all OK
+```
+
 ### Upgrading to v3.2 (fifteen games)
 
 Add Snapszer to the live `_config.php` `max_score` map, otherwise its scores are rejected with `unknown_game`
@@ -145,5 +165,5 @@ credentials stay the same once `api/` (with `_config.php`) is copied server-side
    browsers. Leave the old `api/` in place; removing it is a manual decision.
 5. Browser data (local stats, autosaves, nickname, settings) is **not** migrated — it is stored per origin, so
    players start fresh on the new domain. The server-side leaderboard is kept (same database, same credentials).
-6. Verify live: the landing page lists all fifteen games and the demos animate, a game plays, a leaderboard GET
+6. Verify live: the landing page lists all eighteen games and the demos animate, a game plays, a leaderboard GET
    answers for every game id, `api/_config.php` returns 403, Google Tag Manager loads, no console errors.

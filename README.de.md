@@ -9,8 +9,9 @@
 
 [English](README.md) · **Deutsch** · [Magyar](README.hu.md)
 
-Ein Portal für fünfzehn Browserspiele — **Tetris, Snake, 2048, Pac-Man, Gomoku, Tic-Tac-Toe, Breakout, Space Invaders,
-Vier gewinnt (Connect Four), Nut Sort, Texas Hold'em, Minesweeper, Solitaire, Ulti und Snapszer (Schnapsen)** — mit einem
+Ein Portal für achtzehn Browserspiele — **Tetris, Snake, 2048, Pac-Man, Gomoku, Tic-Tac-Toe, Breakout, Space Invaders,
+Vier gewinnt (Connect Four), Nut Sort, Texas Hold'em, Minesweeper, Solitaire, Ulti, Snapszer (Schnapsen), Dame (Checkers), Sudoku und
+Nonogramm** — mit einem
 Designsystem, einem Punktemodell, Autospeichern & Fortsetzen, laufenden Attract-Mode-Demos auf der Startseite und einer
 globalen Bestenliste. In jedem Spiel sind die Regeln nur einen Tipp entfernt, du kannst jede Runde vorzeitig beenden und
 trotzdem in die Bestenliste kommen, und auf dem Handy spielt sich alles per Touch und im Vollbild. Jedes Spiel ist
@@ -61,6 +62,9 @@ Live: **https://dulzoltan.hu/arcade/**
 | ♠️ Solitaire | [Solitaire-Game](https://github.com/ZoliQua/Solitaire-Game) | Karten — Klondike, Spider und FreeCell mit Tipps, Rückgängig und Auto-Abschluss | `apps/solitaire` |
 | 🎴 Ulti | [Ulti-Game](https://github.com/ZoliQua/Ulti-Game) | Karten — der ungarische Klassiker zu dritt gegen zwei Bots, Tell-Blatt nach 1835 neu gezeichnet | `apps/ulti` |
 | 🂡 Snapszer | [Snapszer-Game](https://github.com/ZoliQua/Snapszer-Game) | Karten — das ungarische Rennen auf 66 zu zweit oder zu dritt, Ansagen, Zudrehen, Kontra | `apps/snapszer` |
+| ♟️ Dame | [Checkers-Game](https://github.com/ZoliQua/Checkers-Game) | Strategie — ungarisches 8×8- und internationales 10×10-Dame gegen eine α-β-KI oder einen Freund | `apps/dama` |
+| 🔳 Sudoku | [Sudoku-Game](https://github.com/ZoliQua/Sudoku-Game) | Logik — frisch erzeugte, eindeutige Rätsel in vier Stufen, Bleistiftnotizen, Rückgängig, Tipps | `apps/sudoku` |
+| 🖼️ Nonogramm | [Nonogram-Game](https://github.com/ZoliQua/Nonogram-Game) | Logik — Bilderrätsel in 10×10, 15×15 und 20×20, ein Zahnmotiv-Satz, jedes zeilenweise lösbar | `apps/nonogram` |
 
 ## ✨ Funktionen
 
@@ -72,7 +76,7 @@ Live: **https://dulzoltan.hu/arcade/**
 - 🏆 **Ein Punktemodell** — jede beendete Runde wird genau einmal nach denselben Regeln erfasst (Bestwert, Spiele, Siege, Gesamtpunkte, Spielzeit); Duellspiele teilen sich eine Formel für Rundenpunkte
 - 🧭 **Hash-Routing** — `#/play/snake`, `#/leaderboard`, `#/settings`: Neuladen, Lesezeichen und der Zurück-Knopf funktionieren einfach
 - 🌍 **Drei Sprachen** — Englisch, Ungarisch und Deutsch in jedem Spiel und im Portal, über die obere Leiste oder die Einstellungen; `?lang=en|hu|de` übergibt die Sprache per Link, und Zahlen folgen der Gruppierung der Sprache
-- 🦷 **Zahnmodus** — ein Schalter „Fogas mód“ / "Dental mode" / „Zahnmodus“, standardmäßig aus (oder `?dental=1`), gemeinsam für das Portal und alle fünfzehn Spiele, jedes neu eingekleidet mit Zähnen, Zahnbürsten und Zahnpasta; nur Darstellung
+- 🦷 **Zahnmodus** — ein Schalter „Fogas mód“ / "Dental mode" / „Zahnmodus“, standardmäßig aus (oder `?dental=1`), gemeinsam für das Portal und alle achtzehn Spiele, jedes neu eingekleidet mit Zähnen, Zahnbürsten und Zahnpasta; nur Darstellung
 - 🌗 **Ein Designsystem** — Tokens und `arc-*`-Komponenten, gemeinsam für Portal und alle Spiele, dunkles & helles Theme (**T**), über Tabs hinweg synchron
 - 📊 **Live-Kopfzeile** — Status, Punkte und Spielzeit kommen direkt aus dem laufenden Spiel
 - 🌍 **Globale Bestenliste** — kleine PHP- + MySQL-API mit Rate-Limit und Plausibilitätsgrenzen
@@ -95,7 +99,7 @@ npm run dev:game @arcade/gomoku   # jedes Spiel für sich, direkt aus apps/
 apps/
   portal/        @arcade/portal    die Vite-App für die Spieler (Startseite, Spielen, Bestenliste, Einstellungen)
   tetris/ snake/ 2048/ pacman/ gomoku/ tictactoe/ breakout/ invaders/ connect4/ nutsort/ holdem/
-  minesweeper/ solitaire/ ulti/ snapszer/
+  minesweeper/ solitaire/ ulti/ snapszer/ dama/ sudoku/ nonogram/
                  @arcade/<id>      Spiegel jedes eigenständigen Repos: src/, index.html, public/, vite.config.ts
 packages/
   kit/           @arcade/kit       gemeinsame Laufzeit: Statistik, Spielstände, Theme, Hooks, Touch, Vollbild, Regeln, Beenden, ungarisches Blatt, arcade.css

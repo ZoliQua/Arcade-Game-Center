@@ -3,6 +3,32 @@
 All notable changes to Arcade-Game-Center. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning: [SemVer](https://semver.org/).
 
+## [3.3.0] — 2026-12-19
+
+### Added
+- **Checkers**, **Sudoku** and **Nonogram** join the arcade (eighteen games), each from its own standalone repo (v1.0.0)
+  ([Checkers-Game](https://github.com/ZoliQua/Checkers-Game), [Sudoku-Game](https://github.com/ZoliQua/Sudoku-Game),
+  [Nonogram-Game](https://github.com/ZoliQua/Nonogram-Game)) mirrored into `apps/dama`, `apps/sudoku` and `apps/nonogram`:
+  - Checkers („Dáma”, „Dame”): Hungarian 8×8 and International 10×10 draughts with mandatory captures, flying kings and the
+    maximum-capture rule on 10×10, against an α-β AI at three levels or a friend on the same device.
+  - Sudoku („Szudoku”): puzzles generated in the browser with a unique solution, graded Easy / Medium / Hard / Expert by the
+    techniques a human needs, with pencil marks, auto-removed notes, undo, an optional mistake check and hints.
+  - Nonogram („Nonogramm”): picture puzzles in 10×10, 15×15 and 20×20, a normal and a dental picture set, every one
+    line-solvable with a unique solution; fill and cross by tap or drag, undo, hints, solved pictures ticked in the picker.
+- Kit registry entries and `--game-*` accent tokens (added on 2026-12-16); sidebar / card icons `IconDama` (a crowned piece),
+  `IconSudoku` (a 3 × 3 box with a digit) and `IconNonogram` (a grid with clue bars).
+- `arcade-api`: `max_score` caps for `dama` (1,500), `sudoku` (4,000) and `nonogram` (3,000).
+- `scripts/mobile-smoke.mjs` covers the three new games (move a man, enter a digit, fill a cell): 18 games.
+
+### Changed
+- Landing headline „Tizennyolc klasszikus egy helyen.” / "Eighteen classics, one home." / „Achtzehn Klassiker unter einem
+  Dach.”; package and page descriptions list all eighteen games. Portal version 3.3.
+- The fifteen existing games are mirrored at their patch releases (vendored kit with the three new registry entries, family
+  table with eighteen games): Tetris 1.3.1, Snake 2.3.1, 2048 1.3.1, Pac-Man 1.3.1, Gomoku 2.3.1, Tic-Tac-Toe 2.3.1,
+  Breakout 1.2.1, Space Invaders 1.2.1, Connect Four 1.2.1, Nut Sort 1.2.1, Texas Hold'em 1.2.1, Minesweeper 1.1.1,
+  Solitaire 1.1.1, Ulti 1.1.1, Snapszer 1.0.1.
+- `scripts/sync-games.mjs`: the three new ids are no longer pending; every registered game needs its sibling repo.
+
 ## [3.2.0] — 2026-11-14
 
 ### Added

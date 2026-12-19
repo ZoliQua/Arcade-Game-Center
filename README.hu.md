@@ -9,9 +9,9 @@
 
 [English](README.md) · [Deutsch](README.de.md) · **Magyar**
 
-Egy portál tizenöt böngészős játékhoz — **Tetris, Snake, 2048, Pac-Man, Amőba (Gomoku), Tic-Tac-Toe, Breakout, Space
-Invaders, Négy a sorban (Connect Four), Nut Sort, Texas Hold'em, Aknakereső (Minesweeper), Pasziánsz (Solitaire), Ulti és
-Snapszer** — egy dizájnrendszerrel, egy pontozási modellel, automatikus mentéssel és folytatással, a kezdőlapon élő
+Egy portál tizennyolc böngészős játékhoz — **Tetris, Snake, 2048, Pac-Man, Amőba (Gomoku), Tic-Tac-Toe, Breakout, Space
+Invaders, Négy a sorban (Connect Four), Nut Sort, Texas Hold'em, Aknakereső (Minesweeper), Pasziánsz (Solitaire), Ulti,
+Snapszer, Dáma (Checkers), Szudoku és Nonogram** — egy dizájnrendszerrel, egy pontozási modellel, automatikus mentéssel és folytatással, a kezdőlapon élő
 bemutató demókkal és globális ranglistával. Minden játékban egy koppintásra ott a szabály, bármelyik menetet befejezheted
 idő előtt úgy, hogy a pontod felkerüljön a ranglistára, telefonon pedig minden érintéssel és teljes képernyőn játszható.
 Minden játék a **saját repójában** is megvan, és önállóan is buildelhető és futtatható.
@@ -61,6 +61,9 @@ Minden játék a **saját repójában** is megvan, és önállóan is buildelhet
 | ♠️ Pasziánsz | [Solitaire-Game](https://github.com/ZoliQua/Solitaire-Game) | Kártya — Klondike, Pók és FreeCell tippekkel, visszavonással és automatikus befejezéssel | `apps/solitaire` |
 | 🎴 Ulti | [Ulti-Game](https://github.com/ZoliQua/Ulti-Game) | Kártya — a háromszemélyes magyar klasszikus két gép ellen, 1835-ös Tell-kártya újrarajzolva | `apps/ulti` |
 | 🂡 Snapszer | [Snapszer-Game](https://github.com/ZoliQua/Snapszer-Game) | Kártya — a magyar verseny a 66 pontért ketten vagy hárman, bemondások, betakarás, kontra | `apps/snapszer` |
+| ♟️ Dáma | [Checkers-Game](https://github.com/ZoliQua/Checkers-Game) | Stratégia — magyar 8×8-as és nemzetközi 10×10-es dáma α-β gépi ellenfél vagy barát ellen | `apps/dama` |
+| 🔳 Szudoku | [Sudoku-Game](https://github.com/ZoliQua/Sudoku-Game) | Logikai — frissen generált, egyértelmű feladványok négy nehézségen, ceruzajegyzetek, visszavonás, segítség | `apps/sudoku` |
+| 🖼️ Nonogram | [Nonogram-Game](https://github.com/ZoliQua/Nonogram-Game) | Logikai — képrejtvények 10×10, 15×15 és 20×20 méretben, fogas képsorozat, mind soronként megoldható | `apps/nonogram` |
 
 ## ✨ Funkciók
 
@@ -72,7 +75,7 @@ Minden játék a **saját repójában** is megvan, és önállóan is buildelhet
 - 🏆 **Egy pontozási modell** — minden befejezett menetet pontosan egyszer, ugyanazokkal a szabályokkal rögzít (rekord, játszmák, győzelmek, összpontszám, játékidő); a párbajjátékok egy közös körpont-képletet használnak
 - 🧭 **Hash alapú útvonalak** — `#/play/snake`, `#/leaderboard`, `#/settings`: az újratöltés, a könyvjelzők és a vissza gomb egyszerűen működnek
 - 🌍 **Három nyelv** — angol, magyar és német minden játékban és a portálban, a felső sávból vagy a beállításokból; a `?lang=en|hu|de` linkből is átadja a nyelvet, a számok pedig a nyelv szerinti tagolást követik
-- 🦷 **Fogas mód** — egy „Fogas mód” / "Dental mode" / „Zahnmodus” kapcsoló, alapból kikapcsolva (vagy `?dental=1`), közös a portálban és mind a tizenöt játékban; mindegyik fogakat, fogkeféket és fogkrémet kap; csak a megjelenés változik
+- 🦷 **Fogas mód** — egy „Fogas mód” / "Dental mode" / „Zahnmodus” kapcsoló, alapból kikapcsolva (vagy `?dental=1`), közös a portálban és mind a tizennyolc játékban; mindegyik fogakat, fogkeféket és fogkrémet kap; csak a megjelenés változik
 - 🌗 **Egy dizájnrendszer** — tokenek és `arc-*` komponensek közösen a portálban és minden játékban, sötét és világos téma (**T**), a lapok között szinkronban
 - 📊 **Élő fejléc** — az állapot, a pontszám és a menetidő egyenesen a futó játékból jön
 - 🌍 **Globális ranglista** — kis PHP + MySQL API kéréskorláttal és ésszerűségi plafonokkal
@@ -95,7 +98,7 @@ npm run dev:game @arcade/gomoku   # bármelyik játék önmagában, egyenesen az
 apps/
   portal/        @arcade/portal    a játékosoknak szóló Vite-alkalmazás (kezdőlap, játék, ranglista, beállítások)
   tetris/ snake/ 2048/ pacman/ gomoku/ tictactoe/ breakout/ invaders/ connect4/ nutsort/ holdem/
-  minesweeper/ solitaire/ ulti/ snapszer/
+  minesweeper/ solitaire/ ulti/ snapszer/ dama/ sudoku/ nonogram/
                  @arcade/<id>      minden önálló repó tükre: src/, index.html, public/, vite.config.ts
 packages/
   kit/           @arcade/kit       közös futtatókörnyezet: statisztika, mentések, téma, hookok, érintés, teljes képernyő, szabályok, befejezés, magyar kártya, arcade.css
