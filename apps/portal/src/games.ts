@@ -15,6 +15,9 @@ import { MinesweeperDemo, MinesweeperGame } from '@arcade/minesweeper';
 import { SolitaireDemo, SolitaireGame } from '@arcade/solitaire';
 import { UltiDemo, UltiGame } from '@arcade/ulti';
 import { SnapszerDemo, SnapszerGame } from '@arcade/snapszer';
+import { DamaDemo, DamaGame } from '@arcade/dama';
+import { SudokuDemo, SudokuGame } from '@arcade/sudoku';
+import { NonogramDemo, NonogramGame } from '@arcade/nonogram';
 
 export type GameModule = {
   Game: ComponentType<ArcadeGameProps>;
@@ -38,4 +41,7 @@ export const GAME_MODULES: Record<ArcadeGameId, GameModule> = {
   solitaire: { Game: SolitaireGame, Demo: SolitaireDemo },
   ulti: { Game: UltiGame, Demo: UltiDemo },
   snapszer: { Game: SnapszerGame, Demo: SnapszerDemo },
+  dama: { Game: DamaGame, Demo: DamaDemo },
+  sudoku: { Game: SudokuGame, Demo: SudokuDemo },
+  nonogram: { Game: NonogramGame, Demo: NonogramDemo },
 };

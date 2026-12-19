@@ -52,6 +52,9 @@ return [
         'solitaire'   => 4000,  // Spider four suits won on par without undo
         'ulti'        => 30000, // ten-deal session: net units × 50 × difficulty factor, capped
         'snapszer'    => 5000,  // match: (unit lead × 100 + 500 for the win) × difficulty factor, capped
+        'dama'        => 1500,  // hard International (10×10) win without losing a piece: 500 × 2 × 1.5
+        'sudoku'      => 4000,  // Expert solved on par (40 min) without mistakes or hints
+        'nonogram'    => 3000,  // 20×20 picture solved on par (15 min) without mistakes or hints
         // Duel games score one round with duelRoundScore(): max 2 × 500.
         'gomoku'    => 1000,
         'tictactoe' => 1000,

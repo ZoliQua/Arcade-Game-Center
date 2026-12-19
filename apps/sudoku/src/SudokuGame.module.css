@@ -1,0 +1,346 @@
+.game {
+  max-width: 960px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: auto minmax(240px, 290px);
+  gap: 18px;
+  align-items: start;
+  justify-content: center;
+}
+
+.boardCol {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  min-width: 0;
+}
+
+.boardWrap {
+  position: relative;
+  width: min(100%, 540px);
+  overflow: auto;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.buttons,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.buttons > * {
+  flex: 1;
+}
+
+.tools {
+  margin-top: 8px;
+}
+
+.save {
+  margin-top: 10px;
+  min-height: 16px;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+.notice {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ── Grid ──────────────────────────────────────────────────── */
+.grid {
+  --line: var(--text-dim, #888);
+  --thick: var(--text, #222);
+  --shade: color-mix(in srgb, var(--game-color, #6f8fe0) 16%, transparent);
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  width: 100%;
+  min-width: 306px;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 3px solid var(--thick);
+  border-radius: 4px;
+  background: var(--panel, #fff);
+  position: relative;
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: clamp(16px, 5vw, 28px);
+  font-weight: 400;
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+/* Thick lines between the 3 × 3 boxes. */
+.cell[data-right-edge] {
+  border-right: 3px solid var(--thick);
+}
+.cell[data-bottom-edge] {
+  border-bottom: 3px solid var(--thick);
+}
+.cell:nth-child(9n) {
+  border-right: 0;
+}
+.cell:nth-child(n + 73) {
+  border-bottom: 0;
+}
+
+.cell[data-given] {
+  font-weight: 800;
+}
+
+/* Row, column and box of the selected cell: a light shade (the outline below carries the meaning). */
+.cell[data-peer] {
+  background: var(--shade);
+}
+
+.cell[data-selected] {
+  z-index: 2;
+  background: var(--shade);
+  outline: 4px solid var(--thick);
+  outline-offset: -3px;
+}
+
+.cell:focus-visible {
+  z-index: 3;
+  outline: 4px dashed var(--accent-strong, #2a4cc0);
+  outline-offset: -3px;
+}
+
+/* The same digit as the selected cell: an underline bar. */
+.cell[data-same]::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 9%;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* A wrong digit: strike-through (plus the ⚠ icon). */
+.cell[data-wrong] .digit {
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+}
+
+.digit {
+  position: relative;
+  line-height: 1;
+}
+
+.warn {
+  position: absolute;
+  top: -0.45em;
+  right: -0.75em;
+  font-size: 0.45em;
+  line-height: 1;
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 92%;
+  height: 92%;
+  font-size: clamp(8px, 1.9vw, 12px);
+  line-height: 1;
+  color: var(--text-dim);
+}
+
+.notes > span {
+  display: grid;
+  place-items: center;
+}
+
+/* ── Number pad ────────────────────────────────────────────── */
+.pad {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+  width: min(100%, 540px);
+}
+
+.padBtn {
+  min-height: 44px;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.padBtn:disabled {
+  opacity: 0.35;
+}
+
+.padWide {
+  grid-column: span 4;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pad[data-notes='true'] .padBtn[data-digit] {
+  font-style: italic;
+  font-size: 15px;
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The notes toggle: a pressed button shows a ✓ on its icon, the word On / Off and a heavy inset frame. */
+.padState {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.padBtn[data-active] {
+  box-shadow: inset 0 0 0 3px currentColor;
+}
+
+.padBtn[data-active] .padState {
+  border-color: transparent;
+  background: var(--accent-strong, #2a4cc0);
+  color: #fff;
+}
+
+/* ── Dental mode: a clinic-blue grid with molars; digits stay plain text ── */
+.grid[data-dental='on'] {
+  --line: #8fc3ca;
+  --thick: #1f6f7d;
+  --shade: rgba(61, 138, 150, 0.2);
+  isolation: isolate;
+  background: #eaf6f7;
+  color: #12343b;
+  border-radius: 10px;
+}
+
+.grid[data-dental='on'] .cell {
+  color: #12343b;
+}
+
+.grid[data-dental='on'] .notes {
+  color: #36646d;
+}
+
+.molars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  --arc-tooth-fill: #ffffff;
+  --arc-tooth-stroke: #3d8a96;
+  --arc-tooth-shine: transparent;
+}
+
+.molar {
+  display: grid;
+  place-items: center;
+  padding: 12%;
+}
+
+/* A hairline outline: the tooth is a watermark, never as heavy as a digit. */
+.molars svg path {
+  stroke-width: 1.2;
+}
+
+.molar svg {
+  width: 100%;
+  height: 100%;
+}
+
+.joint {
+  position: absolute;
+  width: 7%;
+  height: 7%;
+  transform: translate(-50%, -50%);
+  opacity: 0.35;
+}
+
+.joint svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Landing-page demo ──────────────────────────────────────── */
+.demoGrid {
+  /* The portal card is 16 : 10, so the square grid follows the card's height (like the Gomoku demo). */
+  width: auto;
+  height: 88%;
+  max-width: 92%;
+  min-width: 0;
+  border-width: 2px;
+}
+
+.demoGrid .cell {
+  font-size: clamp(8px, 2.2vw, 16px);
+  cursor: default;
+}
+
+.demoGrid .notes {
+  font-size: clamp(4px, 0.9vw, 7px);
+}
+
+/* The digit placed last: a dashed frame and a heavier weight. */
+.cell[data-fresh] {
+  z-index: 2;
+  font-weight: 800;
+  outline: 3px dashed var(--thick);
+  outline-offset: -3px;
+}
+
+/* Erase takes four of the nine pad columns, the notes toggle (with its On / Off tag) the other five. */
+.padBtn[aria-pressed] {
+  grid-column: span 5;
+}
+
+.settings {
+  display: grid;
+  gap: 8px;
+}

@@ -244,6 +244,34 @@ export const IconSnapszer = ({ size = 18, color = 'currentColor' }: IconProps) =
   </svg>
 );
 
+export const IconDama = ({ size = 18, color = 'currentColor' }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.4" strokeLinejoin="round">
+    {/* A draughts piece seen from the side, crowned: a king. */}
+    <path d="M4 14.5v3c0 1.7 3.6 3 8 3s8-1.3 8-3v-3" />
+    <ellipse cx="12" cy="14.5" rx="8" ry="3" fill={color} fillOpacity="0.25" />
+    <path d="M7.5 11.5 6.5 5l3.2 2.8L12 3.5l2.3 4.3L17.5 5l-1 6.5c-1.2.4-2.7.6-4.5.6s-3.3-.2-4.5-.6z" fill={color} fillOpacity="0.45" />
+  </svg>
+);
+
+export const IconSudoku = ({ size = 18, color = 'currentColor' }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.4">
+    {/* A 3 × 3 box with one given digit. */}
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <path d="M9 3v18M15 3v18M3 9h18M3 15h18" opacity="0.5" />
+    <path d="M10.6 10.9c.3-.6.8-.9 1.5-.9.8 0 1.4.5 1.4 1.2 0 .6-.3 1-.9 1.6l-2 1.9h3" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+export const IconNonogram = ({ size = 18, color = 'currentColor' }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.4">
+    {/* A picture grid with clue bars above and to the left; some cells filled. */}
+    <rect x="8" y="8" width="13" height="13" rx="1.2" />
+    <path d="M12.3 8v13M16.6 8v13M8 12.3h13M8 16.6h13" opacity="0.5" />
+    <path d="M12.3 8h4.3v4.3h-4.3zM8 12.3h8.6v4.3H8zM12.3 16.6h4.3V21h-4.3z" fill={color} fillOpacity="0.55" stroke="none" />
+    <path d="M14.4 3v2.5M18.8 3v2.5M10.1 4.5v1M3 14.4h2.5M3 18.8h2.5M4.5 10.1h1" strokeLinecap="round" />
+  </svg>
+);
+
 export const IconMenu = ({ size = 20 }: IconProps) => (
   <svg width={size} height={size} viewBox="0 0 24 24" {...stroke}>
     <path d="M4 7h16M4 12h16M4 17h16" />

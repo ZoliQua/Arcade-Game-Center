@@ -1,0 +1,246 @@
+.game {
+  max-width: 960px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: auto minmax(240px, 290px);
+  gap: 18px;
+  align-items: start;
+  justify-content: center;
+}
+
+.boardCol {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  min-width: 0;
+}
+
+/* The board frame pans inside itself when the screen is narrower than the cells need. */
+.boardWrap {
+  position: relative;
+  width: min(100%, 600px);
+  overflow: auto;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.buttons,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.buttons > * {
+  flex: 1;
+}
+
+.tools {
+  margin-top: 8px;
+}
+
+.save {
+  margin-top: 10px;
+  min-height: 16px;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+.game :global(.dama-setup) {
+  display: grid;
+  gap: 8px;
+}
+
+.notice {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ── Board ─────────────────────────────────────────────────── */
+.board {
+  --light: #ecd9b0;
+  --darksq: #7b5a3b;
+  --mark: #ffd23f;
+  display: grid;
+  grid-template-columns: repeat(var(--dama-n), 1fr);
+  /* Equal rows even when a row holds no piece; otherwise empty rows collapse. */
+  grid-template-rows: repeat(var(--dama-n), 1fr);
+  width: 100%;
+  /* 10 × 34 px: the International board stays tappable on a 375 px wide screen. */
+  min-width: calc(var(--dama-n) * 34px);
+  aspect-ratio: 1;
+  border: 3px solid var(--darksq);
+  border-radius: 6px;
+  background: var(--darksq);
+  box-sizing: border-box;
+}
+
+/* Dental mode: a clinic-blue board; the pieces change shape too (teeth), so this is only a skin. */
+.board[data-dental='true'] {
+  --light: #e3f2f3;
+  --darksq: #3d8a96;
+}
+
+.light {
+  min-height: 0;
+  background: var(--light);
+}
+
+.dark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--darksq);
+  cursor: default;
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dark[data-movable] {
+  cursor: pointer;
+  touch-action: none;
+}
+
+.dark:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: -3px;
+  z-index: 2;
+}
+
+.piece {
+  display: block;
+  width: 84%;
+  height: 84%;
+  transition: transform 0.12s;
+}
+
+.piece :global(.dama-piece) {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+
+.dark[data-selected] .piece {
+  transform: scale(1.1);
+}
+
+.dark[data-selected] {
+  box-shadow: inset 0 0 0 3px var(--mark);
+}
+
+/* A piece that must capture: dashed outline (never colour alone) plus the "!" badge. */
+.dark[data-must] .piece {
+  outline: 3px dashed #fff;
+  outline-offset: 1px;
+  border-radius: 50%;
+}
+
+.badge {
+  position: absolute;
+  top: 3%;
+  right: 3%;
+  width: 34%;
+  height: 34%;
+  min-width: 12px;
+  min-height: 12px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #d9480f;
+  color: #fff;
+  border: 2px solid #fff;
+  font: 700 clamp(9px, 3.2vw, 15px) / 1 var(--font-sans);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Target: a dot with a light rim. */
+.dot {
+  position: absolute;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: var(--mark);
+  border: 2px solid #2b211b;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* A chosen landing square on a multi-jump: a ring. */
+.stepRing {
+  position: absolute;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  border: 3px double var(--mark);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* The last move: corner brackets on the squares it touched. */
+.brackets {
+  --b: var(--mark);
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(var(--b), var(--b)) top left / 32% 3px no-repeat,
+    linear-gradient(var(--b), var(--b)) top left / 3px 32% no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / 32% 3px no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / 3px 32% no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / 32% 3px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / 3px 32% no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / 32% 3px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / 3px 32% no-repeat;
+}
+
+@media (max-width: 880px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .boardWrap {
+    width: 100%;
+  }
+}
+
+.settings {
+  display: grid;
+  gap: 8px;
+}
+
+/* ── Landing-page demo ──────────────────────────────────────── */
+/* The portal card is 16 : 10: the demo is a size container, and the square board follows its height. */
+.demo {
+  container-type: size;
+}
+
+.demoBoard {
+  grid-template-columns: repeat(var(--dama-n), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--dama-n), minmax(0, 1fr));
+  width: min(88cqh, 92cqw);
+  height: auto;
+  min-width: 0;
+}

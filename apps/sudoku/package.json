@@ -1,0 +1,24 @@
+{
+  "name": "@arcade/sudoku",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Type-safe Sudoku in React + Vite + TypeScript — four difficulty levels graded by human solving techniques, pencil notes, shared Zoltan’s Arcade stats. Part of Arcade-Game-Center.",
+  "license": "MIT",
+  "homepage": "https://github.com/ZoliQua/Sudoku-Game#readme",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "peerDependencies": {
+    "react": "^18",
+    "react-dom": "^18"
+  }
+}

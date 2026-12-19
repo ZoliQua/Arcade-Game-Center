@@ -163,6 +163,25 @@ const GAMES = {
       await until(() => p.locator('.arc-board-tap button[aria-pressed="true"]').count(), 'card not raised', 5000);
     },
   },
+  dama: {
+    what: 'tap man → square',
+    act: async (p) => {
+      // White (the player) moves first on the 8×8 board: 6th row, 1st column → 5th row, 2nd column.
+      await cell(p, '6. sor, 1. oszlop').tap();
+      await tapChanges(cell(p, '5. sor, 2. oszlop'), 'üres', 'man not moved');
+    },
+  },
+  sudoku: {
+    what: 'tap cell → pad digit',
+    act: async (p) => {
+      const empty = p.locator('[aria-label$=", üres"]').first();
+      const name = await label(empty);
+      await empty.tap();
+      await button(p, 'Szám: 1').tap();
+      await until(async () => !(await label(cell(p, name.replace(', üres', ''))))?.endsWith('üres'), 'digit not entered', 5000);
+    },
+  },
+  nonogram: { act: (p) => tapChanges(cell(p, '1. sor, 3. oszlop'), 'üres', 'cell not filled'), what: 'tap cell' },
 };
 
 async function smoke(browser, base, id, shots) {
@@ -251,7 +270,7 @@ const args = process.argv.slice(2);
 const shots = args.find((a) => a.startsWith('--shots='))?.slice('--shots='.length);
 const wanted = args.filter((a) => !a.startsWith('--'));
 // Registry order (a plain object would list the numeric key '2048' first).
-const ORDER = ['tetris', 'snake', '2048', 'pacman', 'gomoku', 'tictactoe', 'breakout', 'invaders', 'connect4', 'nutsort', 'holdem', 'minesweeper', 'solitaire', 'ulti', 'snapszer'];
+const ORDER = ['tetris', 'snake', '2048', 'pacman', 'gomoku', 'tictactoe', 'breakout', 'invaders', 'connect4', 'nutsort', 'holdem', 'minesweeper', 'solitaire', 'ulti', 'snapszer', 'dama', 'sudoku', 'nonogram'];
 const ids = wanted.length ? wanted : ORDER;
 for (const id of ids) {
   if (!(id in GAMES)) {

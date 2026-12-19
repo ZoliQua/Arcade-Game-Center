@@ -4,15 +4,18 @@ import {
   Icon2048,
   IconBreakout,
   IconConnectFour,
+  IconDama,
   IconGomoku,
   IconInvaders,
   IconHoldem,
   IconMinesweeper,
+  IconNonogram,
   IconNutSort,
   IconPacman,
   IconSnake,
   IconSnapszer,
   IconSolitaire,
+  IconSudoku,
   IconTetris,
   IconTicTacToe,
   IconUlti,
@@ -36,6 +39,9 @@ export const GAME_ICONS: Record<ArcadeGameId, IconCmp> = {
   solitaire: IconSolitaire,
   ulti: IconUlti,
   snapszer: IconSnapszer,
+  dama: IconDama,
+  sudoku: IconSudoku,
+  nonogram: IconNonogram,
 };
 
 export type PortalGame = ArcadeGameInfo & { Icon: IconCmp; color: string };
@@ -47,5 +53,5 @@ export const GAMES: PortalGame[] = ARCADE_GAMES.map((g) => ({
   color: `var(${g.colorVar})`,
 }));
 
-export const APP_VERSION = '3.2';
+export const APP_VERSION = '3.3';
 

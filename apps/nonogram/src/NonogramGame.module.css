@@ -1,0 +1,341 @@
+.game {
+  max-width: 1000px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: auto minmax(240px, 300px);
+  gap: 18px;
+  align-items: start;
+  justify-content: center;
+}
+
+.boardCol {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  min-width: 0;
+}
+
+/* Hugs the board (clues + cells) so the overlay covers exactly the board; scrolls only as a last resort. */
+.boardWrap {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow: auto;
+  padding: 2px;
+  box-sizing: border-box;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.buttons,
+.tools,
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.buttons > * {
+  flex: 1;
+}
+
+.tools {
+  margin-top: 8px;
+}
+
+.settings {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.save {
+  margin-top: 10px;
+  min-height: 16px;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* ── Board ─────────────────────────────────────────────────────
+   The cell size follows the width the board may use (a phone's 375 px fits a 20 × 20 picture at 14 px),
+   counting the room the row clues take. */
+.board {
+  --line: var(--text-dim, #888);
+  --thick: var(--text, #222);
+  --ink: color-mix(in srgb, var(--text, #222) 88%, var(--game-color, #5a7a20));
+  --avail: min(100vw - 36px, 560px);
+  --cell: clamp(14px, calc(var(--avail) / (var(--n) + var(--rc) + 0.4)), 34px);
+  display: inline-flex;
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.row {
+  display: contents;
+}
+
+/* display: contents rows need a real flex row for layout: the rows below are plain flex lines. */
+.board > [role='row'] {
+  display: flex;
+}
+
+.corner {
+  flex: none;
+  width: calc(var(--cell) * var(--rc) + 4px);
+}
+
+.colClue {
+  flex: none;
+  width: var(--cell);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 2px;
+  box-sizing: border-box;
+}
+
+.rowClue {
+  flex: none;
+  width: calc(var(--cell) * var(--rc) + 4px);
+  height: var(--cell);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--cell) * 0.2);
+  padding-right: 4px;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.clueNum {
+  font-size: clamp(9px, calc(var(--cell) * 0.52), 15px);
+  line-height: 1.05;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* A satisfied line: greyed AND struck through. */
+[data-done='true'] .clueNum {
+  color: var(--text-dim);
+  opacity: 0.55;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+[data-clue-col][data-edge5='true'],
+.cell[data-right5] {
+  margin-right: 0;
+}
+
+.cell {
+  position: relative;
+  flex: none;
+  width: var(--cell);
+  height: var(--cell);
+  box-sizing: border-box;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel, #fff);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+  /* Strokes happen on the cells only; clues, corner and wrapper keep normal panning. */
+  touch-action: none;
+}
+
+.cell:first-of-type {
+  border-left: 0;
+}
+
+.cell[data-right5] {
+  border-right: 2px solid var(--thick);
+}
+.cell[data-bottom5] {
+  border-bottom: 2px solid var(--thick);
+}
+
+.cell[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* Selection: a heavy outline (the colour of the border is not the signal, its weight is). */
+.cell[data-selected='true'] {
+  outline: 3px solid var(--text);
+  outline-offset: -3px;
+  z-index: 1;
+}
+
+.cell[data-preview='true'] {
+  background: color-mix(in srgb, var(--game-color, #5a7a20) 18%, var(--panel, #fff));
+}
+
+.fill {
+  position: absolute;
+  inset: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.cross {
+  font-size: calc(var(--cell) * 0.7);
+  line-height: 1;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+/* A wrong fill: dashed outline round the square and a light ✕ on top of it. */
+.cell[data-wrong='true'] {
+  outline: 2px dashed #d33;
+  outline-offset: -2px;
+  z-index: 1;
+}
+.cell[data-wrong='true'][data-selected='true'] {
+  outline: 3px solid var(--text);
+}
+.bad {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--cell) * 0.75);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--panel, #fff);
+  text-shadow: 0 0 2px #d33, 0 0 2px #d33;
+}
+
+/* Demo: the line being solved has a bold, underlined clue; new cells get an inner outline (shape, not colour). */
+[data-line='active'] .clueNum {
+  font-weight: 900;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.cell[data-fresh='true'] {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+/* ── Dental mode: a clinic-blue board, filled cells as tooth-coloured blocks ──
+   A fill is a rounded block with a dark outline, a cross stays a ✕ glyph: the two differ by shape, not by colour.
+   The palette is defined on the board so the clue numbers keep full ink and the page theme cannot wash it out. */
+.board[data-dental='on'] {
+  --line: #8fc3ca;
+  --thick: #1f6f7d;
+  --text: #12343b;
+  --text-dim: #4d7a82;
+  --panel: #f6fbfb;
+  --ink: #12343b;
+  background: #eaf6f7;
+  border-radius: 10px;
+  padding: 2px;
+}
+
+.board[data-dental='on'] .fill {
+  inset: 2px;
+  border: 2px solid #1f6f7d;
+  border-radius: 38% 38% 46% 46%;
+  background: linear-gradient(180deg, #fffdf4 0%, #f1e8cb 100%);
+  box-shadow: inset 0 -3px 0 rgba(31, 111, 125, 0.18);
+}
+
+.board[data-dental='on'] .cross {
+  color: #4d7a82;
+}
+
+/* ── Picker ─────────────────────────────────────────────────── */
+.picker {
+  display: grid;
+  gap: 10px;
+  max-height: 320px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.pickHead {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+
+.pickList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pick[aria-pressed='true'] {
+  border-width: 2px;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+
+.pick:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.pickBest {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+/* ── Reveal ─────────────────────────────────────────────────── */
+.reveal {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  width: min(180px, 60vw);
+  aspect-ratio: 1;
+  margin: 8px auto;
+  border: 2px solid var(--text);
+  background: var(--panel, #fff);
+}
+.reveal i {
+  display: block;
+}
+.reveal i[data-on] {
+  background: var(--text);
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
