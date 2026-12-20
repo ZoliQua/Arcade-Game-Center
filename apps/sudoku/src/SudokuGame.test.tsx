@@ -95,6 +95,20 @@ describe('<SudokuGame />', () => {
     expect(cell(container, A).dataset.value).toBe('0');
   });
 
+  it('Ctrl+Z typed in an editable element is left to that element', () => {
+    const { container } = start();
+    click(cell(container, A));
+    press(String(SOLUTION[A]));
+    const editor = document.createElement('div');
+    editor.contentEditable = 'true';
+    // jsdom does not compute isContentEditable, so the browser's answer is given here.
+    Object.defineProperty(editor, 'isContentEditable', { value: true });
+    document.body.appendChild(editor);
+    act(() => void fireEvent.keyDown(editor, { key: 'z', ctrlKey: true }));
+    expect(cell(container, A).dataset.value).toBe(String(SOLUTION[A]));
+    editor.remove();
+  });
+
   it('hint fills the selected cell with the solution and costs points', () => {
     const onGameOver = vi.fn();
     const { container } = start({ onGameOver });
@@ -114,6 +128,20 @@ describe('<SudokuGame />', () => {
     expect(cell(container, A).dataset.wrong).toBe('true');
     expect(cell(container, A).textContent).toContain('⚠');
     expect(stats(container)).toMatch(/Mistakes\s*1/);
+  });
+
+  it('switching the check on mid-run charges every wrong digit already on the grid', () => {
+    const { container } = start();
+    const [, , C, D] = EMPTY_CELLS;
+    for (const c of [A, C, D]) {
+      click(cell(container, c));
+      press(String((SOLUTION[c] % 9) + 1));
+    }
+    expect(stats(container)).toMatch(/Mistakes\s*0/);
+    click(screen.getByRole('button', { name: 'Check mistakes' }));
+    expect(stats(container)).toMatch(/Mistakes\s*3/);
+    click(screen.getByRole('button', { name: 'Check mistakes' }));
+    expect(stats(container)).toMatch(/Mistakes\s*3/);
   });
 
   it('solving ends the run, reports the score once and clears the save', () => {

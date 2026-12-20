@@ -2,9 +2,8 @@ import { useDental } from '../arcade';
 import styles from '../SudokuGame.module.css';
 import { colOf, rowOf } from '../logic/grid';
 import { MolarLayer } from './MolarLayer';
-import { noteDigits } from './Grid';
+import { NOTE_DIGITS, noteDigits } from './notes';
 
-const NOTE_DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 export type StaticGridProps = {
   values: readonly number[];

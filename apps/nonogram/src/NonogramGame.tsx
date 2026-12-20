@@ -203,10 +203,14 @@ export function NonogramGame(props: ArcadeGameProps = {}) {
     [play.pictureId, over, inProgress, progress, playPicture],
   );
 
-  const changeMistakeCheck = useCallback((on: boolean) => {
-    writeJSON(PREF_KEY, { mistakeCheck: on });
-    dispatch({ type: 'setMistakeCheck', on });
-  }, []);
+  const changeMistakeCheck = useCallback(
+    (on: boolean) => {
+      writeJSON(PREF_KEY, { mistakeCheck: on });
+      // Switched on mid-run, the wrong fills already on the board are charged as mistakes.
+      dispatch(on && inProgress ? { type: 'checkOn', solution } : { type: 'setMistakeCheck', on });
+    },
+    [inProgress, solution],
+  );
 
   const confirmPending = useCallback(() => {
     if (!pending) return;
@@ -296,8 +300,9 @@ export function NonogramGame(props: ArcadeGameProps = {}) {
       // Ctrl/Cmd+Z is the one modified key a game answers to; form fields still keep it.
       const undoCombo = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'z' || e.key === 'Z');
       if (undoCombo) {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const el = e.target as HTMLElement | null;
+        const tag = el?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable === true) return;
         e.preventDefault();
         api.current.undo();
         return;

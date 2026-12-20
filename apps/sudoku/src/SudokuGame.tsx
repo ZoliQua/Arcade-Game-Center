@@ -30,7 +30,8 @@ import {
   type OverlayAction,
 } from './arcade';
 import { DentalToggle } from './components/DentalToggle';
-import { Grid, noteDigits } from './components/Grid';
+import { Grid } from './components/Grid';
+import { noteDigits } from './components/notes';
 import { NumberPad } from './components/NumberPad';
 import { Setup } from './components/Setup';
 import { DIFFICULTY_KEY, MESSAGES } from './i18n';
@@ -209,9 +210,10 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
   const changeMistakeCheck = useCallback(
     (on: boolean) => {
       writeJSON(PREF_KEY, { difficulty, mistakeCheck: on });
-      dispatch({ type: 'setMistakeCheck', on });
+      // Switched on mid-run, the wrong digits already on the grid are charged as mistakes.
+      dispatch(on && inProgress ? { type: 'checkOn' } : { type: 'setMistakeCheck', on });
     },
-    [difficulty],
+    [difficulty, inProgress],
   );
 
   const confirmPending = useCallback(() => {
@@ -294,8 +296,9 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
       // Ctrl/Cmd+Z is the one modified key a game answers to; form fields still keep it.
       const undoCombo = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'z' || e.key === 'Z');
       if (undoCombo) {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const el = e.target as HTMLElement | null;
+        const tag = el?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable === true) return;
         e.preventDefault();
         api.current.undo();
         return;
@@ -354,7 +357,6 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // `over` only gates Space on a finished puzzle, where primary starts the next one.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [over]);
 
   // ── View ───────────────────────────────────────────────────

@@ -3,6 +3,7 @@ import { useDental } from '../arcade';
 import styles from '../SudokuGame.module.css';
 import { boxOf, colOf, rowOf } from '../logic/grid';
 import { MolarLayer } from './MolarLayer';
+import { NOTE_DIGITS, noteDigits } from './notes';
 
 export type GridProps = {
   values: readonly number[];
@@ -17,8 +18,6 @@ export type GridProps = {
   onSelect: (cell: number) => void;
 };
 
-const NOTE_DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-export const noteDigits = (mask: number): string => NOTE_DIGITS.filter((d) => mask & (1 << (d - 1))).join('');
 
 /**
  * The 9×9 grid. State is never colour alone: the selected cell has a thick outline (its row, column

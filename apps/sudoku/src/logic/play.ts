@@ -27,6 +27,12 @@ export type PlayAction =
   | { type: 'undo' }
   | { type: 'hint'; cell: number | null }
   | { type: 'setMistakeCheck'; on: boolean }
+  /**
+   * Turns the check on during a live run and charges a mistake for every wrong digit already on the
+   * grid, so a run cannot be cleaned up for free. Switching off charges nothing; switching on again
+   * charges the cells that are still wrong again.
+   */
+  | { type: 'checkOn' }
   | { type: 'load'; state: PlayState };
 
 export function initPlay(puzzle: Grid, solution: Grid, difficulty: Difficulty, mistakeCheck: boolean): PlayState {
@@ -82,6 +88,7 @@ function hintTarget(s: PlayState, selected: number | null): number {
 export function playReducer(s: PlayState, action: PlayAction): PlayState {
   if (action.type === 'load') return action.state;
   if (action.type === 'setMistakeCheck') return action.on === s.mistakeCheck ? s : { ...s, mistakeCheck: action.on };
+  if (action.type === 'checkOn') return s.mistakeCheck ? s : { ...s, mistakeCheck: true, mistakes: s.mistakes + wrongCells(s).length };
   if (s.solved) return s;
 
   switch (action.type) {

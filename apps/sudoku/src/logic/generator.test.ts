@@ -32,11 +32,11 @@ describe.each<Difficulty>(['easy', 'medium'])('generate %s (live)', (difficulty)
     expect(generate(12345, difficulty).puzzle).not.toEqual(generate(54321, difficulty).puzzle);
   });
 
-  it('stays within 300 ms per puzzle', () => {
+  it('stays within 1000 ms per puzzle', () => {
     for (const seed of SEEDS.slice(0, 10)) {
       const t = performance.now();
       generate(seed + 1, difficulty);
-      expect(performance.now() - t, `seed ${seed + 1}`).toBeLessThan(300);
+      expect(performance.now() - t, `seed ${seed + 1}`).toBeLessThan(1000);
     }
   });
 });

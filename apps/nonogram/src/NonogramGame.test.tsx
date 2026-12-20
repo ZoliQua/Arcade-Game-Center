@@ -143,6 +143,29 @@ describe('<NonogramGame />', () => {
     expect(cell(container, EMPTY[1]).dataset.wrong).toBeUndefined();
   });
 
+  it('switching the check on mid-run charges every wrong filled cell already on the board', () => {
+    const { container } = start();
+    act(() => [EMPTY[0], EMPTY[1], EMPTY[2]].forEach((i) => tap(cell(container, i))));
+    expect(stat(container, 'Mistakes')).toBe('0');
+    click('Check mistakes');
+    expect(stat(container, 'Mistakes')).toBe('3');
+    click('Check mistakes');
+    expect(stat(container, 'Mistakes')).toBe('3');
+  });
+
+  it('Ctrl+Z typed in an editable element is left to that element', () => {
+    const { container } = start();
+    act(() => tap(cell(container, FILLED[0])));
+    const editor = document.createElement('div');
+    editor.contentEditable = 'true';
+    // jsdom does not compute isContentEditable, so the browser's answer is given here.
+    Object.defineProperty(editor, 'isContentEditable', { value: true });
+    document.body.appendChild(editor);
+    act(() => void fireEvent.keyDown(editor, { key: 'z', ctrlKey: true }));
+    expect(cell(container, FILLED[0]).dataset.mark).toBe('1');
+    editor.remove();
+  });
+
   it('without the check nothing is marked or counted', () => {
     const { container } = start();
     act(() => tap(cell(container, EMPTY[0])));

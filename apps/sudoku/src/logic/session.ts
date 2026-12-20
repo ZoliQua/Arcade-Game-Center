@@ -25,9 +25,10 @@ const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isI
 function isSavedPlay(v: unknown): v is SavedPlay {
   if (!isRecord(v)) return false;
   const { puzzle, solution, values, notes } = v as Record<string, number[]>;
-  if (!isValidGrid(puzzle) || !isSolvedGrid(solution) || !isValidGrid(values)) return false;
+  if (!isValidGrid(puzzle) || !isSolvedGrid(solution)) return false;
+  // Values are checked by shape only: play accepts any digit, so a wrong entry may clash with its peers.
+  if (!Array.isArray(values) || values.length !== 81 || !values.every((x) => Number.isInteger(x) && x >= 0 && x <= 9)) return false;
   if (!puzzle.every((g, c) => g === 0 || (solution[c] === g && values[c] === g))) return false;
-  if (!values.every((x, c) => puzzle[c] !== 0 || (Number.isInteger(x) && x >= 0 && x <= 9))) return false;
   if (!Array.isArray(notes) || notes.length !== 81 || !notes.every((n) => Number.isInteger(n) && n >= 0 && n <= 511)) return false;
   if (!DIFFICULTIES.includes(v.difficulty as Difficulty)) return false;
   return typeof v.mistakeCheck === 'boolean' && isCount(v.mistakes) && isCount(v.hints) && typeof v.solved === 'boolean';

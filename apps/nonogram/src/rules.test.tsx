@@ -77,6 +77,7 @@ describe('Nonogram rules dialog', () => {
     expect(text).toContain('Példa: egy 5 mezős sorban a 3-as jelzés');
     expect(text).toContain('egyetlen visszavonási lépés');
     expect(text).toContain(`mindegyik ${hu(MISTAKE_PENALTY)} pontba kerül. A rossz kizárás ingyenes.`);
+    expect(text).toContain(`Ha játék közben kapcsolod be, a táblán már ott lévő minden rosszul kitöltött mező ${hu(MISTAKE_PENALTY)} pontba kerül, valahányszor bekapcsolod.`);
     expect(text).toContain('A visszavonás nem adja vissza a levont pontokat');
     expect(text).toContain('Nyomj meg egy mezőt');
     expect(text).toContain(`mindegyik segítség ${hu(HINT_PENALTY)} pontba kerül`);

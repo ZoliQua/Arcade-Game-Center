@@ -20,6 +20,12 @@ export type PlayAction =
   | { type: 'undo' }
   | { type: 'hint'; solution: readonly number[] }
   | { type: 'setMistakeCheck'; on: boolean }
+  /**
+   * Turns the check on during a live run and charges a mistake for every wrong filled cell already on
+   * the board, so a run cannot be cleaned up for free. Switching off charges nothing; switching on
+   * again charges the cells that are still wrong again.
+   */
+  | { type: 'checkOn'; solution: readonly number[] }
   | { type: 'load'; state: PlayState };
 
 export function initPlay(pictureId: string, cellCount: number, mistakeCheck: boolean): PlayState {
@@ -68,6 +74,8 @@ export function playReducer(s: PlayState, a: PlayAction): PlayState {
       return a.state;
     case 'setMistakeCheck':
       return s.mistakeCheck === a.on ? s : { ...s, mistakeCheck: a.on };
+    case 'checkOn':
+      return s.mistakeCheck ? s : { ...s, mistakeCheck: true, mistakes: s.mistakes + wrongCells(s.marks, a.solution).length };
     case 'undo': {
       if (s.solved || s.history.length === 0) return s;
       return { ...s, marks: s.history[s.history.length - 1], history: s.history.slice(0, -1) };

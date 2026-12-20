@@ -32,6 +32,10 @@ versioning: [SemVer](https://semver.org/).
 ### Fixed
 - Nonogram's landing-page demo lays its board out in rows (it showed a single column of clues) and fits the card, mirrored
   from Nonogram-Game.
+- Sudoku keeps an in-progress save holding a wrong digit that clashes with another (it was discarded on reload); Sudoku and
+  Nonogram charge a mistake for every wrong entry already on the grid when *Check mistakes* is switched on mid-run;
+  Ctrl/Cmd+Z in an editable element is left alone; Checkers' Up / Down focus no longer drifts sideways. Mirrored from
+  Sudoku-Game, Nonogram-Game and Checkers-Game.
 
 ## [3.2.0] — 2026-11-14
 

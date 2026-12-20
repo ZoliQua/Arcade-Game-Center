@@ -85,7 +85,9 @@ describe('Sudoku rules dialog', () => {
     expect(text).toContain('Minden sor, minden oszlop és minden 3×3-as doboz az 1–9 számok mindegyikét egyszer tartalmazza');
     expect(text).toContain('pontosan egy megoldása van');
     expect(text).toContain('Könnyű: egyetlen jelölt; Közepes: párok, mutató és doboz–sor technika is; Nehéz: hármasok és X-wing; Mester: ezeknél is több kell.');
-    expect(text).toContain(`mindegyik ${hu(MISTAKE_PENALTY)} pontba kerül. A segítség egy mezőt helyesen kitölt, és ${hu(HINT_PENALTY)} pontba kerül.`);
+    expect(text).toContain(`mindegyik ${hu(MISTAKE_PENALTY)} pontba kerül.`);
+    expect(text).toContain(`Ha játék közben kapcsolod be, a rácson már ott lévő minden rossz szám ${hu(MISTAKE_PENALTY)} pontba kerül, valahányszor bekapcsolod.`);
+    expect(text).toContain(`A segítség egy mezőt helyesen kitölt, és ${hu(HINT_PENALTY)} pontba kerül.`);
   });
 
   it('prints every scoring number from the real scoring helpers', () => {

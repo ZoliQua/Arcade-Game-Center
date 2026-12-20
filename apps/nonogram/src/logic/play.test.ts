@@ -77,6 +77,20 @@ describe('solving and mistakes', () => {
     on = act(on, { type: 'undo' });
     expect(on.mistakes).toBe(2); // undo gives no refund
   });
+  it('checkOn charges every wrong filled cell (crosses are free) and turns the check on', () => {
+    let s = stroke(fresh(), [EMPTY[0], EMPTY[1], FILLED[0]], 'fill');
+    s = stroke(s, [EMPTY[2]], 'cross');
+    expect(s.mistakes).toBe(0);
+    const on = act(s, { type: 'checkOn', solution: SOLUTION });
+    expect(on.mistakeCheck).toBe(true);
+    expect(on.mistakes).toBe(2);
+    expect(on.marks).toBe(s.marks);
+    expect(on.history).toBe(s.history);
+    expect(act(on, { type: 'checkOn', solution: SOLUTION })).toBe(on); // already on
+    const off = act(on, { type: 'setMistakeCheck', on: false });
+    expect(off.mistakes).toBe(2); // off is free
+    expect(act(off, { type: 'checkOn', solution: SOLUTION }).mistakes).toBe(4); // on again charges again
+  });
   it('setMistakeCheck toggles', () => {
     expect(act(fresh(), { type: 'setMistakeCheck', on: true }).mistakeCheck).toBe(true);
   });

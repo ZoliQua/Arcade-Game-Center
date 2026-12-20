@@ -168,6 +168,26 @@ describe('setMistakeCheck and helpers', () => {
     expect(s.history).toEqual([]);
   });
 
+  it('checkOn charges each wrong entered digit as a mistake and turns the check on', () => {
+    let s = fresh();
+    const [a, b, c] = EMPTY_CELLS;
+    s = run(s, { type: 'enter', cell: a, digit: (SOLUTION[a] % 9) + 1 });
+    s = run(s, { type: 'enter', cell: b, digit: (SOLUTION[b] % 9) + 1 });
+    s = run(s, { type: 'enter', cell: c, digit: SOLUTION[c] });
+    expect(s.mistakes).toBe(0);
+    const on = run(s, { type: 'checkOn' });
+    expect(on.mistakeCheck).toBe(true);
+    expect(on.mistakes).toBe(2);
+    expect(on.values).toBe(s.values);
+    expect(on.history).toBe(s.history);
+    // Already on: nothing more is charged.
+    expect(run(on, { type: 'checkOn' })).toBe(on);
+    // Off charges nothing; on again charges the still-wrong cells again.
+    const off = run(on, { type: 'setMistakeCheck', on: false });
+    expect(off.mistakes).toBe(2);
+    expect(run(off, { type: 'checkOn' }).mistakes).toBe(4);
+  });
+
   it('countDigit counts givens and entries; units cover the grid', () => {
     expect(countDigit(PUZZLE, 5)).toBe(PUZZLE.filter((v) => v === 5).length);
     expect(ROWS.length + COLS.length + BOXES.length).toBe(27);
