@@ -93,8 +93,9 @@
   display: contents;
 }
 
-/* display: contents rows need a real flex row for layout: the rows below are plain flex lines. */
-.board > [role='row'] {
+/* display: contents rows need a real flex row for layout: every row of the board (the game's, which carry
+   role="row", and the landing-page demo's, which carry no role) is a plain flex line. */
+.board > .row {
   display: flex;
 }
 
@@ -338,4 +339,15 @@
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ── Landing-page demo ──────────────────────────────────────── */
+/* The portal card is 16 : 10: the demo is a size container, and the cell follows its height (clue rows
+   included) and its width (clue column included), whichever is tighter. */
+.demo {
+  container-type: size;
+}
+
+.demoBoard {
+  --cell: max(8px, min(calc(88cqh / (var(--n) + var(--cc) * 0.6 + 0.2)), calc(92cqw / (var(--n) + var(--rc) + 0.4)), 30px));
 }

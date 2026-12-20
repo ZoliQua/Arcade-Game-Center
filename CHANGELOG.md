@@ -29,6 +29,10 @@ versioning: [SemVer](https://semver.org/).
   Solitaire 1.1.1, Ulti 1.1.1, Snapszer 1.0.1.
 - `scripts/sync-games.mjs`: the three new ids are no longer pending; every registered game needs its sibling repo.
 
+### Fixed
+- Nonogram's landing-page demo lays its board out in rows (it showed a single column of clues) and fits the card, mirrored
+  from Nonogram-Game.
+
 ## [3.2.0] — 2026-11-14
 
 ### Added

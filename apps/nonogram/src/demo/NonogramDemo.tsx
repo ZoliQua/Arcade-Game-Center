@@ -6,6 +6,7 @@ import { solveLine, type CellState } from '../logic/lineSolver';
 import type { Mark } from '../logic/play';
 import { picturesFor } from '../pictures/sets';
 import type { Picture } from '../pictures/types';
+import styles from '../NonogramGame.module.css';
 
 /** One line is solved per step. */
 export const DEMO_STEP_MS = 400;
@@ -87,7 +88,7 @@ export function NonogramDemo({ active = true }: ArcadeDemoProps) {
   }, [active, frame, picture, dental]);
 
   return (
-    <div className="arc-demo" aria-hidden="true" data-round={frame.round} data-phase={frame.done ? 'done' : 'solve'} data-picture={picture.id}>
+    <div className={`arc-demo ${styles.demo}`} aria-hidden="true" data-round={frame.round} data-phase={frame.done ? 'done' : 'solve'} data-picture={picture.id}>
       <StaticBoard size={n} clues={clues} marks={marks} activeLine={frame.activeLine} fresh={fresh} />
     </div>
   );

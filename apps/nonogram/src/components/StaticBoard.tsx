@@ -27,7 +27,7 @@ export function StaticBoard({ size: n, clues, marks, activeLine, fresh }: Static
   const style = { '--n': n, '--rc': rc, '--cc': cc, '--avail': '300px' } as CSSProperties;
   const lineOf = (i: number) => (activeLine === i ? 'active' : undefined);
   return (
-    <div className={styles.board} style={style} data-dental={dental ? 'on' : undefined}>
+    <div className={`${styles.board} ${styles.demoBoard}`} style={style} data-dental={dental ? 'on' : undefined}>
       <div className={styles.row}>
         <div className={styles.corner} />
         {clues.cols.map((clue, c) => (
