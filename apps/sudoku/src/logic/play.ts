@@ -144,3 +144,7 @@ export function hasProgress(s: PlayState): boolean {
 }
 
 export const countDigit = (grid: Grid, digit: number): number => grid.reduce((n, v) => n + (v === digit ? 1 : 0), 0);
+
+/** Copies of `digit` in their right place (givens and entries that match the solution): nine means it is used up. */
+export const countPlaced = (s: Pick<PlayState, 'values' | 'solution'>, digit: number): number =>
+  s.values.reduce((n, v, c) => n + (v === digit && s.solution[c] === digit ? 1 : 0), 0);

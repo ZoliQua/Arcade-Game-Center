@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_CELLS, PUZZLE, SOLUTION } from '../test/fixture';
 import { BOXES, COLS, ROWS, boxOf, colOf, rowOf } from './grid';
-import { HISTORY_CAP, countDigit, hasProgress, initPlay, noteBit, playReducer, wrongCells, type PlayAction, type PlayState } from './play';
+import { HISTORY_CAP, countDigit, countPlaced, hasProgress, initPlay, noteBit, playReducer, wrongCells, type PlayAction, type PlayState } from './play';
 
 const run = (s: PlayState, ...actions: PlayAction[]) => actions.reduce(playReducer, s);
 const fresh = (check = false) => initPlay(PUZZLE, SOLUTION, 'easy', check);
@@ -191,5 +191,17 @@ describe('setMistakeCheck and helpers', () => {
   it('countDigit counts givens and entries; units cover the grid', () => {
     expect(countDigit(PUZZLE, 5)).toBe(PUZZLE.filter((v) => v === 5).length);
     expect(ROWS.length + COLS.length + BOXES.length).toBe(27);
+  });
+
+  it('countPlaced counts only the copies that match the solution', () => {
+    const s = initPlay(PUZZLE, SOLUTION, 'easy', false);
+    const empty = PUZZLE.findIndex((v) => v === 0);
+    const d = SOLUTION[empty];
+    const wrongHere = PUZZLE.findIndex((v, c) => v === 0 && SOLUTION[c] !== d);
+    const givens = PUZZLE.filter((v) => v === d).length;
+    const once = playReducer(s, { type: 'enter', cell: wrongHere, digit: d });
+    expect(countDigit(once.values, d)).toBe(givens + 1);
+    expect(countPlaced(once, d)).toBe(givens);
+    expect(countPlaced(playReducer(once, { type: 'enter', cell: empty, digit: d }), d)).toBe(givens + 1);
   });
 });

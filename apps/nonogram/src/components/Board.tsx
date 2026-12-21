@@ -25,7 +25,8 @@ export type BoardProps = {
   onStroke: (cells: number[], tool: Tool) => void;
 };
 
-type Drag = { start: number; end: number; tool: Tool; axis: 'row' | 'col' | null; cells: number[] };
+/** One stroke, owned by the pointer that started it (`pointer`); other fingers are ignored meanwhile. */
+type Drag = { pointer: number; start: number; end: number; tool: Tool; axis: 'row' | 'col' | null; cells: number[] };
 
 /** The cells from `from` to `to` along a row or column, starting at `from`. */
 function between(from: number, to: number, axis: 'row' | 'col', n: number): number[] {
@@ -38,7 +39,9 @@ function between(from: number, to: number, axis: 'row' | 'col', n: number): numb
 /**
  * The nonogram: column clues on top, row clues left. A press starts a stroke, the first cell decides
  * set or clear, dragging extends it along the row or column of the first two cells, and the release
- * commits it as one action. Right click and long press use the cross tool.
+ * commits it as one action. Right click and a touch or pen long press use the cross tool (a held mouse button
+ * keeps the selected tool). A stroke belongs to one pointer: a second finger meanwhile is ignored.
+ * Focusing a cell (Tab, arrows) selects it.
  * Marks never rely on colour: filled is a solid square, a cross is ✕, a wrong fill gets a ✕ and a dashed outline.
  */
 export function Board(props: BoardProps) {
@@ -55,6 +58,9 @@ export function Board(props: BoardProps) {
   // Width the row clues need, in cells: about 0.4 per digit plus a 0.2 gap per number.
   const rc = Math.max(...clues.rows.map((c) => c.reduce((w, v) => w + String(v).length * 0.4 + 0.2, 0)));
   const cc = Math.max(...clues.cols.map((c) => c.length));
+  // The widest row clue for the exact fit (.fitBoard): most digits and most gaps between numbers.
+  const rd = Math.max(...clues.rows.map((c) => c.reduce((d, v) => d + String(v).length, 0)));
+  const rg = Math.max(...clues.rows.map((c) => Math.max(0, c.length - 1)));
 
   useEffect(() => {
     if (focusTick > 0 && selected !== null) ref.current?.querySelector<HTMLElement>(`[data-cell="${selected}"]`)?.focus();
@@ -73,8 +79,9 @@ export function Board(props: BoardProps) {
       setDrag(null);
       if (commit && d && latest.current.interactive) latest.current.onStroke(d.cells, d.tool);
     };
-    const up = () => end(true);
-    const cancel = () => end(false);
+    const mine = (e: PointerEvent) => dragRef.current !== null && e.pointerId === dragRef.current.pointer;
+    const up = (e: PointerEvent) => mine(e) && end(true);
+    const cancel = (e: PointerEvent) => mine(e) && end(false);
     return { end, up, cancel };
   }, []);
   useEffect(() => () => ender.end(false), [ender]);
@@ -88,22 +95,26 @@ export function Board(props: BoardProps) {
     if (d && d.cells.length === 1 && d.tool !== 'cross') set({ ...d, tool: 'cross' });
   });
 
-  const begin = (e: ReactPointerEvent, i: number) => {
-    if (!interactive || e.button === 1) return;
+  /** Starts a stroke; false when the press is ignored (locked board, middle button, a second pointer). */
+  const begin = (e: ReactPointerEvent, i: number): boolean => {
+    if (!interactive || e.button === 1 || dragRef.current) return false;
     try {
       (e.target as Element).releasePointerCapture?.(e.pointerId); // touch: let the other cells see the finger
     } catch {
       /* not captured */
     }
-    set({ start: i, end: i, tool: e.button === 2 ? 'cross' : tool, axis: null, cells: [i] });
+    set({ pointer: e.pointerId, start: i, end: i, tool: e.button === 2 ? 'cross' : tool, axis: null, cells: [i] });
     onSelect(i);
     window.addEventListener('pointerup', ender.up);
     window.addEventListener('pointercancel', ender.cancel);
+    return true;
   };
+  /** Pointer events of the stroke's own pointer only. */
+  const own = (e: ReactPointerEvent) => dragRef.current?.pointer === e.pointerId;
 
-  const enter = (i: number) => {
+  const enter = (e: ReactPointerEvent, i: number) => {
     const d = dragRef.current;
-    if (!d || i === d.end) return;
+    if (!d || e.pointerId !== d.pointer || i === d.end) return;
     let axis = d.axis;
     if (axis === null) {
       if (Math.floor(i / n) === Math.floor(d.start / n)) axis = 'row';
@@ -114,11 +125,11 @@ export function Board(props: BoardProps) {
   };
 
   const tabCell = selected ?? 0;
-  const style = { '--n': n, '--rc': rc, '--cc': cc } as CSSProperties;
+  const style = { '--n': n, '--rc': rc, '--cc': cc, '--rd': rd, '--rg': rg } as CSSProperties;
   return (
     <div
       ref={ref}
-      className={styles.board}
+      className={`${styles.board} ${styles.fitBoard}`}
       style={style}
       data-dental={dental ? 'on' : undefined}
       role="grid"
@@ -172,14 +183,15 @@ export function Board(props: BoardProps) {
                 tabIndex={i === tabCell ? 0 : -1}
                 aria-label={describe(i)}
                 aria-disabled={!interactive || undefined}
+                onFocus={() => onSelect(i)}
                 onPointerDown={(e) => {
-                  longPress.onPointerDown(e);
-                  begin(e, i);
+                  // Long press to cross is a touch / pen gesture; a held mouse button keeps the selected tool.
+                  if (begin(e, i) && e.pointerType !== 'mouse') longPress.onPointerDown(e);
                 }}
-                onPointerUp={longPress.onPointerUp}
-                onPointerLeave={longPress.onPointerLeave}
-                onPointerCancel={longPress.onPointerCancel}
-                onPointerEnter={() => enter(i)}
+                onPointerUp={(e) => own(e) && longPress.onPointerUp(e)}
+                onPointerLeave={(e) => own(e) && longPress.onPointerLeave(e)}
+                onPointerCancel={(e) => own(e) && longPress.onPointerCancel(e)}
+                onPointerEnter={(e) => enter(e, i)}
               >
                 {mark === 1 && <span className={styles.fill} aria-hidden="true" />}
                 {mark === 2 && (

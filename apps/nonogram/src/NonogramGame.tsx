@@ -73,6 +73,23 @@ function handlesActivationKeys(target: EventTarget | null): boolean {
   return el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
 }
 
+/**
+ * Whether Space / Enter belong to the focused control rather than to the game. While an overlay card is shown,
+ * a control outside it that took focus from a pointer press (`clickFocused`) gives the keys up to the card, so
+ * the card's shortcut works and the key does not re-click that control. A control reached with the keyboard, or
+ * one inside the card, keeps them. (`:focus-visible` cannot tell: Chrome turns it on with the key press itself.)
+ */
+function keyStaysOnControl(target: EventTarget | null, overlayUp: boolean, clickFocused: EventTarget | null): boolean {
+  if (!handlesActivationKeys(target)) return false;
+  if (!overlayUp || (target as HTMLElement).closest('.arc-overlay')) return true;
+  return target !== clickFocused;
+}
+
+/** Drops a click-focused control's focus, so the key's release cannot activate it as well. */
+function releaseFocus(target: EventTarget | null): void {
+  if (handlesActivationKeys(target)) (target as HTMLElement).blur();
+}
+
 const freshPlay = (p: Picture, mistakeCheck: boolean) => initPlay(p.id, p.size * p.size, mistakeCheck);
 
 export function NonogramGame(props: ArcadeGameProps = {}) {
@@ -247,9 +264,10 @@ export function NonogramGame(props: ArcadeGameProps = {}) {
     setPhase('idle');
   }, [load, picture, mistakeCheck]);
 
-  // Dental mode swaps the picker's set. A board nobody has marked yet follows it; one with progress keeps its picture.
+  // Dental mode swaps the picker's set. Only a fresh idle board follows it: a picture being played (or restarted
+  // with New game / Play again, even one of the other set resumed from a save) keeps its picture.
   useEffect(() => {
-    if (over || progress || phase === 'paused') return;
+    if (phase !== 'idle' || over || progress) return;
     const set = picturesFor(dental);
     if (set.some((p) => p.id === play.pictureId)) return;
     const next = set.find((p) => p.size === size) ?? set[0];
@@ -292,11 +310,32 @@ export function NonogramGame(props: ArcadeGameProps = {}) {
     else if (phase === 'paused') togglePause();
   }, [phase, over, newGame, togglePause]);
 
-  const api = useRef({ primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, sel, stroke, undo, giveHint, size, fullscreen: false, phase, over });
-  api.current = { primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, sel, stroke, undo, giveHint, size, fullscreen: immersive.active, phase, over };
+  const api = useRef({ primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, sel, stroke, undo, giveHint, size, fullscreen: false, phase, over, overlayUp: false });
+  api.current = { primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, sel, stroke, undo, giveHint, size, fullscreen: immersive.active, phase, over, overlayUp: false };
+
+  // The element a pointer press focused (a click on a setup button); a key press or keyboard focus clears it.
+  const focusSource = useRef<{ pressing: boolean; clickFocused: EventTarget | null }>({ pressing: false, clickFocused: null });
+  useEffect(() => {
+    const src = focusSource.current;
+    const onPointerDown = () => {
+      src.pressing = true;
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      src.clickFocused = src.pressing ? e.target : null;
+      src.pressing = false;
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('focusin', onFocusIn, true);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('focusin', onFocusIn, true);
+    };
+  }, []);
 
   useEffect(() => {
+    const src = focusSource.current;
     const onKey = (e: KeyboardEvent) => {
+      src.pressing = false;
       // Ctrl/Cmd+Z is the one modified key a game answers to; form fields still keep it.
       const undoCombo = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'z' || e.key === 'Z');
       if (undoCombo) {
@@ -310,9 +349,10 @@ export function NonogramGame(props: ArcadeGameProps = {}) {
       if (shouldIgnoreKey(e)) return;
       const a = api.current;
       if (a.pending) {
-        if (e.key === 'Enter' && handlesActivationKeys(e.target)) return;
+        if (e.key === 'Enter' && keyStaysOnControl(e.target, true, src.clickFocused)) return;
         if (e.key === 'Enter') {
           e.preventDefault();
+          releaseFocus(e.target);
           a.confirmPending();
         } else if (e.key === 'Escape') {
           e.preventDefault();
@@ -336,7 +376,7 @@ export function NonogramGame(props: ArcadeGameProps = {}) {
         return;
       }
       if (e.key === ' ' || e.key === 'Enter') {
-        if (handlesActivationKeys(e.target)) return;
+        if (keyStaysOnControl(e.target, a.overlayUp, src.clickFocused)) return;
         if (e.key === ' ' && a.interactive) {
           e.preventDefault();
           if (a.sel !== null) a.stroke([a.sel], 'fill');
@@ -344,6 +384,7 @@ export function NonogramGame(props: ArcadeGameProps = {}) {
         }
         if (a.phase === 'live' && !a.over) return;
         e.preventDefault();
+        releaseFocus(e.target);
         a.primary();
       } else if (e.key === 'x' || e.key === 'X') {
         if (a.interactive && a.sel !== null) a.stroke([a.sel], 'cross');
@@ -444,6 +485,9 @@ export function NonogramGame(props: ArcadeGameProps = {}) {
           ],
         };
   }
+
+  // The key handler lets the card take Space / Enter from a click-focused control (see keyStaysOnControl).
+  api.current.overlayUp = overlay !== null;
 
   const keyRows: [string, string][] = [
     ['← ↑ → ↓', t('keyMove')],

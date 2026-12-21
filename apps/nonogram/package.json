@@ -1,6 +1,6 @@
 {
   "name": "@arcade/nonogram",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Type-safe Nonogram (Picross) in React + Vite + TypeScript — 10×10, 15×15 and 20×20 pictures that are all solvable line by line, normal and dental picture sets, shared Zoltan’s Arcade stats. Part of Arcade-Game-Center.",

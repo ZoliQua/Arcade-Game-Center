@@ -1,16 +1,21 @@
 .game {
   max-width: 1000px;
+  /* The layout follows the game's own width, not the viewport's (in the portal a sidebar takes part of it). */
+  container-type: inline-size;
 }
 
 .layout {
   display: grid;
-  grid-template-columns: auto minmax(240px, 300px);
+  /* The board column takes what the side panel leaves (at least what a 20 × 20 picture needs at 14 px cells);
+     the board is sized from it (container units). */
+  grid-template-columns: minmax(360px, 1fr) minmax(240px, 300px);
   gap: 18px;
   align-items: start;
   justify-content: center;
 }
 
 .boardCol {
+  container-type: inline-size;
   display: grid;
   gap: 8px;
   justify-items: center;
@@ -75,18 +80,38 @@
 }
 
 /* ── Board ─────────────────────────────────────────────────────
-   The cell size follows the width the board may use (a phone's 375 px fits a 20 × 20 picture at 14 px),
-   counting the room the row clues take. */
+   The landing-page demo sizes the cell from --avail and --rc (row-clue width in cells, an estimate). */
 .board {
   --line: var(--text-dim, #888);
   --thick: var(--text, #222);
   --ink: color-mix(in srgb, var(--text, #222) 88%, var(--game-color, #5a7a20));
-  --avail: min(100vw - 36px, 560px);
   --cell: clamp(14px, calc(var(--avail) / (var(--n) + var(--rc) + 0.4)), 34px);
   display: inline-flex;
   flex-direction: column;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* The game's board fits the width of its column (.boardCol is the size container) exactly: a 20 × 20
+   picture with the widest clues fits a 375 px phone at 14 px cells, and beside the side panel nothing scrolls.
+   From the widest row clue (--rd digits, --rg gaps) the clue column is
+     rcw = rd · 0.7 · font + rg · gap + 4 px   (a bold tabular digit is ≤ 0.7 em; 4 px right padding)
+   with font = max(8 px, 0.52 · cell) and gap = max(2 px, 0.2 · cell − 1 px) ≤ 0.2 · cell. The largest cell with
+   n · cell + rcw ≤ avail − 4 px (the dental board's padding) is the smaller of the two solutions below: one
+   for a font that follows the cell, one for the 8 px floor. */
+.fitBoard {
+  --avail: min(100cqw - 4px, 560px);
+  --clue-font: clamp(8px, calc(var(--cell) * 0.52), 15px);
+  --clue-gap: max(2px, calc(var(--cell) * 0.2 - 1px));
+  --rcw: calc(var(--rd) * var(--clue-font) * 0.7 + var(--rg) * var(--clue-gap) + 4px);
+  --cell: clamp(
+    14px,
+    min(
+      calc((var(--avail) - 8px) / (var(--n) + var(--rd) * 0.364 + var(--rg) * 0.2)),
+      calc((var(--avail) - 8px - var(--rd) * 5.6px) / (var(--n) + var(--rg) * 0.2))
+    ),
+    34px
+  );
 }
 
 .row {
@@ -101,7 +126,7 @@
 
 .corner {
   flex: none;
-  width: calc(var(--cell) * var(--rc) + 4px);
+  width: var(--rcw, calc(var(--cell) * var(--rc) + 4px));
 }
 
 .colClue {
@@ -117,19 +142,19 @@
 
 .rowClue {
   flex: none;
-  width: calc(var(--cell) * var(--rc) + 4px);
+  width: var(--rcw, calc(var(--cell) * var(--rc) + 4px));
   height: var(--cell);
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: calc(var(--cell) * 0.2);
+  gap: var(--clue-gap, calc(var(--cell) * 0.2));
   padding-right: 4px;
   white-space: nowrap;
   box-sizing: border-box;
 }
 
 .clueNum {
-  font-size: clamp(9px, calc(var(--cell) * 0.52), 15px);
+  font-size: var(--clue-font, clamp(9px, calc(var(--cell) * 0.52), 15px));
   line-height: 1.05;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -335,7 +360,8 @@
   background: var(--text);
 }
 
-@media (max-width: 760px) {
+/* Too narrow for the board column and the side panel side by side (360 + 18 + 240 px and some room): stack them. */
+@container (max-width: 640px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -1,6 +1,6 @@
 {
   "name": "@arcade/dama",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Type-safe Checkers (Dáma) in React + Vite + TypeScript — Hungarian 8x8 and international 10x10 draughts, shared Zoltan’s Arcade stats. Part of Arcade-Game-Center.",

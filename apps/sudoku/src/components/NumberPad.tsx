@@ -5,7 +5,7 @@ import styles from '../SudokuGame.module.css';
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 export type NumberPadProps = {
-  /** How many of each digit are on the grid (index = digit); nine means the digit is used up. */
+  /** How many of each digit are in their right place (index = digit); nine means the digit is used up. */
   counts: readonly number[];
   disabled: boolean;
   noteMode: boolean;
@@ -15,7 +15,7 @@ export type NumberPadProps = {
   onToggleNotes?: () => void;
 };
 
-/** Digits 1–9, Erase and the notes toggle (on every device; its state shows as On / Off text, not only colour). */
+/** Digits 1–9 (a used-up digit is disabled, except for notes), Erase and the notes toggle (on every device; its state shows as On / Off text, not only colour). */
 export function NumberPad({ counts, disabled, noteMode, onDigit, onErase, onToggleNotes }: NumberPadProps) {
   const t = useMessages(MESSAGES);
   return (
@@ -27,7 +27,7 @@ export function NumberPad({ counts, disabled, noteMode, onDigit, onErase, onTogg
           data-digit={d}
           className={`arc-btn ${styles.padBtn}`}
           aria-label={t('padDigit', { d })}
-          disabled={disabled || counts[d] >= 9}
+          disabled={disabled || (!noteMode && counts[d] >= 9)}
           onClick={() => onDigit(d)}
         >
           <span aria-hidden="true">{d}</span>

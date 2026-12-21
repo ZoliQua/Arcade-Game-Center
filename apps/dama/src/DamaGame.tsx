@@ -86,6 +86,23 @@ function handlesActivationKeys(target: EventTarget | null): boolean {
   return el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
 }
 
+/**
+ * Whether Space / Enter belong to the focused control rather than to the game. While an overlay card is shown,
+ * a control outside it that took focus from a pointer press (`clickFocused`) gives the keys up to the card, so
+ * the card's shortcut works and the key does not re-click that control. A control reached with the keyboard, or
+ * one inside the card, keeps them. (`:focus-visible` cannot tell: Chrome turns it on with the key press itself.)
+ */
+function keyStaysOnControl(target: EventTarget | null, overlayUp: boolean, clickFocused: EventTarget | null): boolean {
+  if (!handlesActivationKeys(target)) return false;
+  if (!overlayUp || (target as HTMLElement).closest('.arc-overlay')) return true;
+  return target !== clickFocused;
+}
+
+/** Drops a click-focused control's focus, so the key's release cannot activate it as well. */
+function releaseFocus(target: EventTarget | null): void {
+  if (handlesActivationKeys(target)) (target as HTMLElement).blur();
+}
+
 export function DamaGame(props: ArcadeGameProps = {}) {
   const { embedded = false } = props;
   const t = useMessages(MESSAGES);
@@ -319,17 +336,39 @@ export function DamaGame(props: ArcadeGameProps = {}) {
 
   const cancelSelection = useCallback(() => setSelState({ game, sel: null }), [game]);
 
-  const api = useRef({ primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, focusSq, undo, offerDraw, sel, cancelSelection, size: game.board.size, fullscreen: false, phase });
-  api.current = { primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, focusSq, undo, offerDraw, sel, cancelSelection, size: game.board.size, fullscreen: immersive.active, phase };
+  const api = useRef({ primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, focusSq, undo, offerDraw, sel, cancelSelection, size: game.board.size, fullscreen: false, phase, overlayUp: false });
+  api.current = { primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, focusSq, undo, offerDraw, sel, cancelSelection, size: game.board.size, fullscreen: immersive.active, phase, overlayUp: false };
+
+  // The element a pointer press focused (a click on a setup button or a square); a key press or keyboard focus clears it.
+  const focusSource = useRef<{ pressing: boolean; clickFocused: EventTarget | null }>({ pressing: false, clickFocused: null });
+  useEffect(() => {
+    const src = focusSource.current;
+    const onPointerDown = () => {
+      src.pressing = true;
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      src.clickFocused = src.pressing ? e.target : null;
+      src.pressing = false;
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('focusin', onFocusIn, true);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('focusin', onFocusIn, true);
+    };
+  }, []);
 
   useEffect(() => {
+    const src = focusSource.current;
     const onKey = (e: KeyboardEvent) => {
+      src.pressing = false;
       if (shouldIgnoreKey(e)) return;
       const a = api.current;
       if (a.pending) {
-        if (e.key === 'Enter' && handlesActivationKeys(e.target)) return;
+        if (e.key === 'Enter' && keyStaysOnControl(e.target, true, src.clickFocused)) return;
         if (e.key === 'Enter') {
           e.preventDefault();
+          releaseFocus(e.target);
           a.confirmPending();
         } else if (e.key === 'Escape') {
           e.preventDefault();
@@ -346,8 +385,9 @@ export function DamaGame(props: ArcadeGameProps = {}) {
         return;
       }
       if (e.key === ' ' || e.key === 'Enter') {
-        if (handlesActivationKeys(e.target)) return;
+        if (keyStaysOnControl(e.target, a.overlayUp, src.clickFocused)) return;
         e.preventDefault();
+        releaseFocus(e.target);
         a.primary();
       } else if (isKey(e, ARCADE_KEYS.pause)) {
         e.preventDefault();
@@ -474,6 +514,9 @@ export function DamaGame(props: ArcadeGameProps = {}) {
           ],
         };
   }
+
+  // The key handler lets the card take Space / Enter from a click-focused control (see keyStaysOnControl).
+  api.current.overlayUp = overlay !== null;
 
   const keyRows: [string, string][] = [
     ['← ↑ → ↓', t('keyMove')],

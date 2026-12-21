@@ -37,7 +37,7 @@ import { Setup } from './components/Setup';
 import { DIFFICULTY_KEY, MESSAGES } from './i18n';
 import { generate } from './logic/generator';
 import { DIFFICULTIES, type Difficulty } from './logic/grid';
-import { countDigit, hasProgress, initPlay, playReducer, wrongCells, type PlayState } from './logic/play';
+import { countPlaced, hasProgress, initPlay, playReducer, wrongCells, type PlayState } from './logic/play';
 import { HINT_PENALTY, MAX_SCORE, MISTAKE_PENALTY, sudokuScore } from './logic/scoring';
 import { fromSession, isSudokuSession, SESSION_SCHEMA, toSession, type SudokuSession } from './logic/session';
 import { useRulesSections } from './rules';
@@ -86,6 +86,23 @@ function handlesActivationKeys(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
   if (!el || typeof el.tagName !== 'string') return false;
   return el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
+}
+
+/**
+ * Whether Space / Enter belong to the focused control rather than to the game. While an overlay card is shown,
+ * a control outside it that took focus from a pointer press (`clickFocused`) gives the keys up to the card, so
+ * the card's shortcut works and the key does not re-click that control. A control reached with the keyboard, or
+ * one inside the card, keeps them. (`:focus-visible` cannot tell: Chrome turns it on with the key press itself.)
+ */
+function keyStaysOnControl(target: EventTarget | null, overlayUp: boolean, clickFocused: EventTarget | null): boolean {
+  if (!handlesActivationKeys(target)) return false;
+  if (!overlayUp || (target as HTMLElement).closest('.arc-overlay')) return true;
+  return target !== clickFocused;
+}
+
+/** Drops a click-focused control's focus, so the key's release cannot activate it as well. */
+function releaseFocus(target: EventTarget | null): void {
+  if (handlesActivationKeys(target)) (target as HTMLElement).blur();
 }
 
 export function SudokuGame(props: ArcadeGameProps = {}) {
@@ -162,7 +179,8 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
   });
 
   const wrong = useMemo(() => new Set(play.mistakeCheck ? wrongCells(play) : []), [play]);
-  const counts = useMemo(() => Array.from({ length: 10 }, (_, d) => countDigit(play.values, d)), [play.values]);
+  // Only right copies count: a wrong ninth copy must not lock the digit the player still needs.
+  const counts = useMemo(() => Array.from({ length: 10 }, (_, d) => countPlaced(play, d)), [play]);
   const full = !play.solved && play.values.every((v) => v !== 0);
 
   // ── Run lifecycle ──────────────────────────────────────────
@@ -288,11 +306,33 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
     else if (phase === 'paused') togglePause();
   }, [phase, over, newGame, togglePause]);
 
-  const api = useRef({ primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, sel, enterDigit, erase, undo, giveHint, toggleNotes, fullscreen: false, phase });
-  api.current = { primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, sel, enterDigit, erase, undo, giveHint, toggleNotes, fullscreen: immersive.active, phase };
+  const api = useRef({ primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, sel, enterDigit, erase, undo, giveHint, toggleNotes, fullscreen: false, phase, overlayUp: false });
+  api.current = { primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, sel, enterDigit, erase, undo, giveHint, toggleNotes, fullscreen: immersive.active, phase, overlayUp: false };
+
+  // The element a pointer press focused (a click on a setup button or a cell); a key press or keyboard focus clears it.
+  // Kept outside the key handler, which is re-created when the puzzle ends.
+  const focusSource = useRef<{ pressing: boolean; clickFocused: EventTarget | null }>({ pressing: false, clickFocused: null });
+  useEffect(() => {
+    const src = focusSource.current;
+    const onPointerDown = () => {
+      src.pressing = true;
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      src.clickFocused = src.pressing ? e.target : null;
+      src.pressing = false;
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('focusin', onFocusIn, true);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('focusin', onFocusIn, true);
+    };
+  }, []);
 
   useEffect(() => {
+    const src = focusSource.current;
     const onKey = (e: KeyboardEvent) => {
+      src.pressing = false;
       // Ctrl/Cmd+Z is the one modified key a game answers to; form fields still keep it.
       const undoCombo = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'z' || e.key === 'Z');
       if (undoCombo) {
@@ -306,9 +346,10 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
       if (shouldIgnoreKey(e)) return;
       const a = api.current;
       if (a.pending) {
-        if (e.key === 'Enter' && handlesActivationKeys(e.target)) return;
+        if (e.key === 'Enter' && keyStaysOnControl(e.target, true, src.clickFocused)) return;
         if (e.key === 'Enter') {
           e.preventDefault();
+          releaseFocus(e.target);
           a.confirmPending();
         } else if (e.key === 'Escape') {
           e.preventDefault();
@@ -331,9 +372,10 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
         return;
       }
       if (e.key === ' ' || e.key === 'Enter') {
-        if (handlesActivationKeys(e.target)) return;
+        if (keyStaysOnControl(e.target, a.overlayUp, src.clickFocused)) return;
         if (a.phase === 'live' && !over) return;
         e.preventDefault();
+        releaseFocus(e.target);
         a.primary();
       } else if (e.key >= '1' && e.key <= '9' && e.key.length === 1) {
         a.enterDigit(Number(e.key));
@@ -434,6 +476,9 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
           ],
         };
   }
+
+  // The key handler lets the card take Space / Enter from a click-focused control (see keyStaysOnControl).
+  api.current.overlayUp = overlay !== null;
 
   const keyRows: [string, string][] = [
     ['← ↑ → ↓', t('keyMove')],
