@@ -16,6 +16,9 @@ Mirrored from Nonogram-Game, Sudoku-Game and Checkers-Game 1.0.1:
   in notes mode.
 - Checkers, Sudoku and Nonogram: the overlay shortcuts (Start / Play again with Space, the confirm card with Enter) work
   after a mouse click on a setup button or the board; a control reached with the keyboard still answers the key itself.
+- The same overlay-shortcut fix in the five older games whose key handler left Space / Enter to a focused button:
+  Minesweeper 1.1.2, Connect Four 1.2.2, Nut Sort 1.2.2 (the level card's Next level after the last bolt was clicked),
+  Solitaire 1.1.2 and Texas Hold'em 1.2.2. Mirrored from their repos.
 
 ### Changed
 - `package-lock.json` lists the workspace versions the apps already carry (the 3.3.0 patch mirrors of the older games).

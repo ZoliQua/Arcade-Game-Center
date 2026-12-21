@@ -135,7 +135,8 @@ export function NutBoard({ layout, lifted, shake, look, disabled = false, onSele
     if (!disabled) onSelectBolt(b);
   };
   const onKey = (b: number) => (event: KeyboardEvent<SVGGElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    // A locked board (an overlay card is up) leaves the key to the game, so the card's shortcut works.
+    if (disabled || (event.key !== 'Enter' && event.key !== ' ')) return;
     event.preventDefault();
     event.stopPropagation();
     select(b);

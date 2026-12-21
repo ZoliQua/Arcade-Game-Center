@@ -127,6 +127,23 @@ function handlesActivationKeys(target: EventTarget | null): boolean {
   return el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
 }
 
+/**
+ * Whether Space / Enter belong to the focused control rather than to the game. While an overlay card is shown,
+ * a control outside it that took focus from a pointer press (`clickFocused`) gives the keys up to the card, so
+ * the card's shortcut works and the key does not re-click that control. A control reached with the keyboard, or
+ * one inside the card, keeps them. (`:focus-visible` cannot tell: Chrome turns it on with the key press itself.)
+ */
+function keyStaysOnControl(target: EventTarget | null, overlayUp: boolean, clickFocused: EventTarget | null): boolean {
+  if (!handlesActivationKeys(target)) return false;
+  if (!overlayUp || (target as HTMLElement).closest('.arc-overlay')) return true;
+  return target !== clickFocused;
+}
+
+/** Drops a click-focused control's focus, so the key's release cannot activate it as well. */
+function releaseFocus(target: EventTarget | null): void {
+  if (handlesActivationKeys(target)) (target as HTMLElement).blur();
+}
+
 function freshPlay(mode: ModeSelection): Play {
   if (mode.kind === 'timeAttack') return startTimeAttack(randomSeed());
   const { cols, rows, mines } = modeDims(mode);
@@ -433,18 +450,40 @@ export function MinesweeperGame(props: ArcadeGameProps = {}) {
   }, [phase, newRun, togglePause, act, focus]);
 
   const fullscreen = immersive.active;
-  const api = useRef({ act, primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, focus, dims, swapped, phase, flagMode, board, fullscreen });
-  api.current = { act, primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, focus, dims, swapped, phase, flagMode, board, fullscreen };
+  const api = useRef({ act, primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, focus, dims, swapped, phase, flagMode, board, fullscreen, overlayUp: false });
+  api.current = { act, primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, focus, dims, swapped, phase, flagMode, board, fullscreen, overlayUp: false };
+
+  // The element a pointer press focused (a click on a setup button); a key press or keyboard focus clears it.
+  const focusSource = useRef<{ pressing: boolean; clickFocused: EventTarget | null }>({ pressing: false, clickFocused: null });
+  useEffect(() => {
+    const src = focusSource.current;
+    const onPointerDown = () => {
+      src.pressing = true;
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      src.clickFocused = src.pressing ? e.target : null;
+      src.pressing = false;
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('focusin', onFocusIn, true);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('focusin', onFocusIn, true);
+    };
+  }, []);
 
   useEffect(() => {
+    const src = focusSource.current;
     const onKey = (e: KeyboardEvent) => {
+      src.pressing = false;
       if (shouldIgnoreKey(e)) return;
       const a = api.current;
       if (a.pending) {
         // A focused button ("Keep playing" or "Give up") answers Enter itself.
-        if (e.key === 'Enter' && handlesActivationKeys(e.target)) return;
+        if (e.key === 'Enter' && keyStaysOnControl(e.target, true, src.clickFocused)) return;
         if (e.key === 'Enter') {
           e.preventDefault();
+          releaseFocus(e.target);
           a.confirmPending();
         } else if (e.key === 'Escape') {
           e.preventDefault();
@@ -462,8 +501,9 @@ export function MinesweeperGame(props: ArcadeGameProps = {}) {
       }
       if (e.key === ' ' || e.key === 'Enter') {
         // A focused button, link or summary handles these keys itself (keyboard users activate it).
-        if (handlesActivationKeys(e.target)) return;
+        if (keyStaysOnControl(e.target, a.overlayUp, src.clickFocused)) return;
         e.preventDefault();
+        releaseFocus(e.target);
         if (a.interactive) setShowFocus(true);
         a.primary();
       } else if (e.key === 'f' || e.key === 'F') {
@@ -636,6 +676,9 @@ export function MinesweeperGame(props: ArcadeGameProps = {}) {
       };
     }
   }
+
+  // The key handler lets the card take Space / Enter from a click-focused control (see keyStaysOnControl).
+  api.current.overlayUp = overlay !== null;
 
   const modeNote = isTA
     ? t(dentalKey('taNote', 'taNoteDental'), { points: num(POINTS_PER_BOARD), ...taVars })

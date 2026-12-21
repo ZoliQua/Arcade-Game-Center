@@ -19,10 +19,24 @@ export type NutSortKeyOptions = {
   onTogglePause?(): void;
   /** A confirm dialog is open: only Enter (confirm) and Esc (dismiss) are live. */
   dialog?: { onConfirm(): void; onDismiss(): void } | null;
+  /** True while an overlay card (start, pause, level or result card) is shown. */
+  overlayUp?(): boolean;
 };
 
 const isButtonTarget = (target: EventTarget | null): boolean =>
   target instanceof Element && (target.tagName === 'BUTTON' || target.getAttribute('role') === 'button');
+
+/**
+ * Whether Enter / Space belong to the focused button rather than to the game. While an overlay card is shown, a
+ * button outside it that took focus from a pointer press (`clickFocused`, e.g. the last bolt of a level) gives the
+ * keys up to the card, so the card's shortcut works. A button reached with the keyboard, or one inside the card,
+ * keeps them. (`:focus-visible` cannot tell: Chrome turns it on with the key press itself.)
+ */
+const keyStaysOnButton = (target: EventTarget | null, overlayUp: boolean, clickFocused: EventTarget | null): boolean => {
+  if (!isButtonTarget(target)) return false;
+  if (!overlayUp || (target as Element).closest('.arc-overlay')) return true;
+  return target !== clickFocused;
+};
 
 /** Ctrl/Cmd+Z is the one modifier combo the game answers to; Shift and Alt variants stay with the browser. */
 const isUndoChord = (e: KeyboardEvent): boolean =>
@@ -42,7 +56,18 @@ export function useNutSortKeys(opts: NutSortKeyOptions): void {
   ref.current = opts;
 
   useEffect(() => {
+    // The element a pointer press focused (a clicked bolt or button); a key press or keyboard focus clears it.
+    let pressing = false;
+    let clickFocused: EventTarget | null = null;
+    const onPointerDown = () => {
+      pressing = true;
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      clickFocused = pressing ? e.target : null;
+      pressing = false;
+    };
     const onKey = (event: KeyboardEvent) => {
+      pressing = false;
       if (shouldIgnoreKey(event)) {
         if (!isUndoChord(event) || shouldIgnoreKey(withoutModifiers(event))) return;
         if (!ref.current.enabled || ref.current.dialog) return;
@@ -64,8 +89,10 @@ export function useNutSortKeys(opts: NutSortKeyOptions): void {
       }
       if (key === 'Enter' || key === ' ') {
         // A focused button (a bolt, Undo, an overlay action) activates itself natively.
-        if (!o.onPrimary || isButtonTarget(event.target)) return;
+        if (!o.onPrimary || keyStaysOnButton(event.target, o.overlayUp?.() ?? false, clickFocused)) return;
         event.preventDefault();
+        // A click-focused button gives the key up: drop its focus so the key's release cannot click it as well.
+        if (isButtonTarget(event.target)) (event.target as HTMLElement).blur();
         o.onPrimary();
         return;
       }
@@ -99,6 +126,12 @@ export function useNutSortKeys(opts: NutSortKeyOptions): void {
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('focusin', onFocusIn, true);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('focusin', onFocusIn, true);
+    };
   }, []);
 }

@@ -250,7 +250,10 @@ export function NutSortGame(props: ArcadeGameProps = {}) {
     else if (state.phase === 'levelComplete') nextLevel();
   }, [status, start, togglePause, playAgain, nextLevel, state.phase]);
 
+  // Set once the overlay is known (below): the key hook lets the card take Enter / Space from a click-focused button.
+  const overlayUpRef = useRef(false);
   useNutSortKeys({
+    overlayUp: () => overlayUpRef.current,
     enabled: interactive,
     bolts: state.layout.length,
     onSelect: selectBolt,
@@ -340,6 +343,8 @@ export function NutSortGame(props: ArcadeGameProps = {}) {
       actions: [{ label: t('nextLevel'), onClick: nextLevel, primary: true, kbd: 'Enter' }],
     };
   }
+
+  overlayUpRef.current = overlay !== null;
 
   return (
     <div ref={rootRef} className={`arc-game ${styles.game}`} style={{ '--game-color': 'var(--game-nutsort)' } as CSSProperties}>

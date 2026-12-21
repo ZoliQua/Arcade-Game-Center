@@ -113,6 +113,23 @@ const readDeck = (): DeckStyle => (readString(DECK_KEY) === 'grey' ? 'grey' : 'c
 
 const isButtonTarget = (target: EventTarget | null): boolean =>
   target instanceof Element && (target.tagName === 'BUTTON' || target.getAttribute('role') === 'button');
+
+/**
+ * Whether Enter / Space belong to the focused button rather than to the game. While an overlay card is shown, a
+ * button outside it that took focus from a pointer press (`clickFocused`: a mode button, a pile) gives the keys up
+ * to the card, so the card's shortcut works and the key does not re-click that button. A button reached with the
+ * keyboard, or one inside the card, keeps them. (`:focus-visible` cannot tell: Chrome turns it on with the key press.)
+ */
+const keyStaysOnButton = (target: EventTarget | null, overlayUp: boolean, clickFocused: EventTarget | null): boolean => {
+  if (!isButtonTarget(target)) return false;
+  if (!overlayUp || (target as Element).closest('.arc-overlay')) return true;
+  return target !== clickFocused;
+};
+
+/** Drops a click-focused button's focus, so the key's release cannot activate it as well. */
+const releaseFocus = (target: EventTarget | null): void => {
+  if (isButtonTarget(target)) (target as HTMLElement).blur();
+};
 const isUndoChord = (e: KeyboardEvent): boolean =>
   (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'z' || e.key === 'Z');
 const withoutModifiers = (e: KeyboardEvent): KeyboardEvent =>
@@ -480,10 +497,30 @@ export function SolitaireGame(props: ArcadeGameProps = {}) {
   }, [status, start, togglePause, playAgain]);
 
   // ── Keyboard ───────────────────────────────────────────────
-  const keys = useRef({ interactive, confirm, picked, hint, primary, togglePause, confirmDialog, dismissDialog, undo, showHint, autoFinish, stock, requestNewGame, adjustPick });
-  keys.current = { interactive, confirm, picked, hint, primary, togglePause, confirmDialog, dismissDialog, undo, showHint, autoFinish, stock, requestNewGame, adjustPick };
+  const keys = useRef({ interactive, confirm, picked, hint, primary, togglePause, confirmDialog, dismissDialog, undo, showHint, autoFinish, stock, requestNewGame, adjustPick, overlayUp: false });
+  keys.current = { interactive, confirm, picked, hint, primary, togglePause, confirmDialog, dismissDialog, undo, showHint, autoFinish, stock, requestNewGame, adjustPick, overlayUp: false };
+  // The element a pointer press focused (a mode button, a pile); a key press or keyboard focus clears it.
+  const focusSource = useRef<{ pressing: boolean; clickFocused: EventTarget | null }>({ pressing: false, clickFocused: null });
   useEffect(() => {
+    const src = focusSource.current;
+    const onPointerDown = () => {
+      src.pressing = true;
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      src.clickFocused = src.pressing ? e.target : null;
+      src.pressing = false;
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('focusin', onFocusIn, true);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('focusin', onFocusIn, true);
+    };
+  }, []);
+  useEffect(() => {
+    const src = focusSource.current;
     const onKey = (e: KeyboardEvent) => {
+      src.pressing = false;
       const o = keys.current;
       if (shouldIgnoreKey(e)) {
         if (!isUndoChord(e) || shouldIgnoreKey(withoutModifiers(e)) || !o.interactive) return;
@@ -494,9 +531,10 @@ export function SolitaireGame(props: ArcadeGameProps = {}) {
       const key = e.key;
       if (o.confirm) {
         // A focused button ("Keep playing" or the confirm) answers Enter itself.
-        if (key === 'Enter' && isButtonTarget(e.target)) return;
+        if (key === 'Enter' && keyStaysOnButton(e.target, true, src.clickFocused)) return;
         if (key === 'Enter') {
           e.preventDefault();
+          releaseFocus(e.target);
           o.confirmDialog();
         } else if (key === 'Escape') {
           e.preventDefault();
@@ -506,8 +544,9 @@ export function SolitaireGame(props: ArcadeGameProps = {}) {
       }
       if (key === 'Enter' || key === ' ') {
         // A focused pile or button handles itself.
-        if (isButtonTarget(e.target) || o.interactive) return;
+        if (keyStaysOnButton(e.target, o.overlayUp, src.clickFocused) || o.interactive) return;
         e.preventDefault();
+        releaseFocus(e.target);
         o.primary();
         return;
       }
@@ -646,6 +685,9 @@ export function SolitaireGame(props: ArcadeGameProps = {}) {
 
   const currentVariant = variantOfMode(game.mode);
   const options = OPTIONS[currentVariant];
+
+  // The key handler lets the card take Enter / Space from a click-focused button (see keyStaysOnButton).
+  keys.current.overlayUp = overlay !== null;
 
   return (
     <div ref={rootRef} className={`arc-game ${styles.game}`} style={{ '--game-color': 'var(--game-solitaire)' } as CSSProperties}>
