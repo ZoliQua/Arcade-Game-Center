@@ -3,6 +3,23 @@
 All notable changes to Arcade-Game-Center. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning: [SemVer](https://semver.org/).
 
+## [3.3.1] — 2026-12-21
+
+### Fixed
+Mirrored from Nonogram-Game, Sudoku-Game and Checkers-Game 1.0.1:
+- Nonogram: a held left mouse button keeps the fill tool (long press to cross is touch and pen only; right click crosses);
+  a stroke belongs to one pointer, so a second finger can neither replace nor commit it; focusing a cell with Tab selects
+  it; the board is sized from its own column and the side panel moves under it when the game is narrower than 640 px, so
+  15×15 and 20×20 pictures no longer scroll sideways beside the panel (in the portal up to about 1100 px wide) and a 20×20 picture with the widest clues fits a 375 px phone at 14 px cells; New game / Play
+  again on a resumed picture of the other set keeps that picture.
+- Sudoku: a digit button is disabled only when all nine copies are right (a wrong ninth copy no longer locks it), and never
+  in notes mode.
+- Checkers, Sudoku and Nonogram: the overlay shortcuts (Start / Play again with Space, the confirm card with Enter) work
+  after a mouse click on a setup button or the board; a control reached with the keyboard still answers the key itself.
+
+### Changed
+- `package-lock.json` lists the workspace versions the apps already carry (the 3.3.0 patch mirrors of the older games).
+
 ## [3.3.0] — 2026-12-19
 
 ### Added
