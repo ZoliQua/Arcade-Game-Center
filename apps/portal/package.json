@@ -1,6 +1,6 @@
 {
   "name": "@arcade/portal",
-  "version": "3.3.1",
+  "version": "3.3.2",
   "private": true,
   "type": "module",
   "description": "The Zoltan's Arcade portal app: landing page with live demos, all eighteen games, stats, saves, leaderboard and settings.",

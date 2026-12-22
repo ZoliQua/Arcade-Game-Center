@@ -3,6 +3,22 @@
 All notable changes to Arcade-Game-Center. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning: [SemVer](https://semver.org/).
 
+## [3.3.2] — 2026-12-22
+
+### Fixed
+Mirrored from Nonogram-Game, Sudoku-Game and Checkers-Game 1.0.2, Minesweeper-Game 1.1.3, Connect-Four-Game 1.2.3,
+Nut-Sort-Game 1.2.3, Solitaire-Game 1.1.3 and Texas-Holdem-Game 1.2.3:
+- Keyboard-only play (Checkers, Sudoku, Connect Four, Nut Sort, Solitaire): with keyboard focus on a board control (a
+  square, cell, column, bolt or pile) the card's shortcut works while a card is shown (Space after P resumes, Enter on the
+  restart confirm, Next level); the locked board used to swallow the key. Setup buttons reached with the keyboard keep it.
+- All eight games: a button that already had keyboard focus and is then clicked counts as clicked, so the card takes
+  Space / Enter.
+- Nonogram: the board and the side panel stand side by side only from a 900 px wide game, so the cells no longer shrink as
+  the window widens (portal 700 – 1180 px); the picture picker has no scroll box of its own (the 20 × 20 group was hidden
+  without a scrollbar); a lost pointerup no longer freezes the board (a new primary press drops the stale stroke).
+- Sudoku: with *Check mistakes* off no digit button is disabled (it told that the ninth copy was right); with the check on
+  a digit is disabled once all nine copies are right, never in notes mode.
+
 ## [3.3.1] — 2026-12-21
 
 ### Fixed
