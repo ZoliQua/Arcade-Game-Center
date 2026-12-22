@@ -4,7 +4,7 @@ import { fireEvent } from '@testing-library/react';
 export const cell = (root: ParentNode, i: number): HTMLElement => root.querySelector<HTMLElement>(`[data-cell="${i}"]`)!;
 export const key = (k: string, init: KeyboardEventInit = {}) => void fireEvent.keyDown(window, { key: k, ...init });
 
-type P = { button?: number; pointerType?: string; pointerId?: number };
+type P = { button?: number; pointerType?: string; pointerId?: number; isPrimary?: boolean };
 const pointer = (init: P = {}) => ({ pointerId: 1, pointerType: 'mouse', button: 0, ...init });
 export const down = (el: Element, init: P = {}) => void fireEvent.pointerDown(el, pointer(init));
 export const enter = (el: Element, init: P = {}) => void fireEvent.pointerEnter(el, pointer(init));

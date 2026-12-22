@@ -61,8 +61,19 @@ describe('number pad', () => {
     expect(cell(container, homes[0]).dataset.value).toBe(String(d));
   });
 
-  it('a digit is used up once all nine copies are right; in notes mode it never is', () => {
+  it('with the check off no digit is ever disabled (that would tell the ninth copy is right)', () => {
     const { container } = start();
+    const d = PUZZLE.find((v) => v !== 0)!;
+    for (const c of EMPTY_CELLS.filter((x) => SOLUTION[x] === d)) {
+      click(cell(container, c));
+      press(String(d));
+    }
+    expect(padDigit(d).disabled).toBe(false);
+  });
+
+  it('with the check on a digit is used up once all nine copies are right; in notes mode it never is', () => {
+    const { container } = start();
+    click(button('Check mistakes'));
     const d = PUZZLE.find((v) => v !== 0)!;
     for (const c of EMPTY_CELLS.filter((x) => SOLUTION[x] === d)) {
       click(cell(container, c));
@@ -122,5 +133,35 @@ describe('overlay shortcuts after a mouse click', () => {
     expect(screen.getByRole('dialog', { name: 'Sudoku' })).toBeTruthy();
     expect(button('Hard').getAttribute('aria-pressed')).toBe('true');
     expect(cell(container, EMPTY_CELLS[0]).dataset.value).toBe('0');
+  });
+});
+
+/** The key pressed on whatever has focus, as a browser sends it. */
+const keyActive = (k: string) => act(() => void fireEvent.keyDown(document.activeElement ?? window, { key: k }));
+
+describe('keyboard-only play keeps the card keys', () => {
+  it('P then Space resumes while a cell has keyboard focus', () => {
+    start();
+    keyActive('ArrowRight'); // the cursor focuses a cell
+    expect(document.activeElement?.hasAttribute('data-cell')).toBe(true);
+    keyActive('p');
+    expect(screen.getByRole('dialog', { name: 'Paused' })).toBeTruthy();
+    keyActive(' ');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement?.hasAttribute('data-cell')).toBe(true);
+  });
+
+  it('a setup button that had keyboard focus and is then clicked gives Space to the card', () => {
+    render(<SudokuGame />);
+    const check = button('Check mistakes');
+    act(() => check.focus());
+    act(() => {
+      fireEvent.pointerDown(check, { button: 0 });
+      fireEvent.pointerUp(check, { button: 0 });
+      fireEvent.click(check);
+    });
+    keyOn(check, ' ');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(check.getAttribute('aria-pressed')).toBe('true');
   });
 });

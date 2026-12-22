@@ -92,17 +92,22 @@ function handlesActivationKeys(target: EventTarget | null): boolean {
  * Whether Space / Enter belong to the focused control rather than to the game. While an overlay card is shown,
  * a control outside it that took focus from a pointer press (`clickFocused`) gives the keys up to the card, so
  * the card's shortcut works and the key does not re-click that control. A control reached with the keyboard, or
- * one inside the card, keeps them. (`:focus-visible` cannot tell: Chrome turns it on with the key press itself.)
+ * one inside the card, keeps them; a control of the locked board (a square, a cell, a pile) never does.
+ * (`:focus-visible` cannot tell: Chrome turns it on with the key press itself.)
  */
 function keyStaysOnControl(target: EventTarget | null, overlayUp: boolean, clickFocused: EventTarget | null): boolean {
   if (!handlesActivationKeys(target)) return false;
-  if (!overlayUp || (target as HTMLElement).closest('.arc-overlay')) return true;
+  if (!overlayUp) return true;
+  const el = target as HTMLElement;
+  if (el.closest('.arc-overlay')) return true;
+  // A control of the (locked) board never answers while a card is up, even with keyboard focus: the card takes it.
+  if (el.closest('.arc-game__board')) return false;
   return target !== clickFocused;
 }
 
-/** Drops a click-focused control's focus, so the key's release cannot activate it as well. */
-function releaseFocus(target: EventTarget | null): void {
-  if (handlesActivationKeys(target)) (target as HTMLElement).blur();
+/** Drops a click-focused control's focus, so the key's release cannot activate it as well (keyboard focus stays). */
+function releaseFocus(target: EventTarget | null, clickFocused: EventTarget | null): void {
+  if (target === clickFocused && handlesActivationKeys(target)) (target as HTMLElement).blur();
 }
 
 export function SudokuGame(props: ArcadeGameProps = {}) {
@@ -314,8 +319,11 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
   const focusSource = useRef<{ pressing: boolean; clickFocused: EventTarget | null }>({ pressing: false, clickFocused: null });
   useEffect(() => {
     const src = focusSource.current;
-    const onPointerDown = () => {
+    const onPointerDown = (e: PointerEvent) => {
       src.pressing = true;
+      // A press on the control that already has focus fires no focusin: it is click-focused from now on.
+      const active = document.activeElement;
+      if (active && active !== document.body && e.target instanceof Node && active.contains(e.target)) src.clickFocused = active;
     };
     const onFocusIn = (e: FocusEvent) => {
       src.clickFocused = src.pressing ? e.target : null;
@@ -349,7 +357,7 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
         if (e.key === 'Enter' && keyStaysOnControl(e.target, true, src.clickFocused)) return;
         if (e.key === 'Enter') {
           e.preventDefault();
-          releaseFocus(e.target);
+          releaseFocus(e.target, src.clickFocused);
           a.confirmPending();
         } else if (e.key === 'Escape') {
           e.preventDefault();
@@ -375,7 +383,7 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
         if (keyStaysOnControl(e.target, a.overlayUp, src.clickFocused)) return;
         if (a.phase === 'live' && !over) return;
         e.preventDefault();
-        releaseFocus(e.target);
+        releaseFocus(e.target, src.clickFocused);
         a.primary();
       } else if (e.key >= '1' && e.key <= '9' && e.key.length === 1) {
         a.enterDigit(Number(e.key));
@@ -534,6 +542,7 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
           </p>
           <NumberPad
             counts={counts}
+            mistakeCheck={play.mistakeCheck}
             disabled={!interactive}
             noteMode={noteMode}
             onDigit={enterDigit}

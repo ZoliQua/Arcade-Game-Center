@@ -122,13 +122,17 @@ const isButtonTarget = (target: EventTarget | null): boolean =>
  */
 const keyStaysOnButton = (target: EventTarget | null, overlayUp: boolean, clickFocused: EventTarget | null): boolean => {
   if (!isButtonTarget(target)) return false;
-  if (!overlayUp || (target as Element).closest('.arc-overlay')) return true;
+  if (!overlayUp) return true;
+  const el = target as Element;
+  if (el.closest('.arc-overlay')) return true;
+  // A control of the (locked) board never answers while a card is up, even with keyboard focus: the card takes it.
+  if (el.closest('.arc-game__board')) return false;
   return target !== clickFocused;
 };
 
-/** Drops a click-focused button's focus, so the key's release cannot activate it as well. */
-const releaseFocus = (target: EventTarget | null): void => {
-  if (isButtonTarget(target)) (target as HTMLElement).blur();
+/** Drops a click-focused button's focus, so the key's release cannot activate it as well (keyboard focus stays). */
+const releaseFocus = (target: EventTarget | null, clickFocused: EventTarget | null): void => {
+  if (target === clickFocused && isButtonTarget(target)) (target as HTMLElement).blur();
 };
 const isUndoChord = (e: KeyboardEvent): boolean =>
   (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'z' || e.key === 'Z');
@@ -503,8 +507,11 @@ export function SolitaireGame(props: ArcadeGameProps = {}) {
   const focusSource = useRef<{ pressing: boolean; clickFocused: EventTarget | null }>({ pressing: false, clickFocused: null });
   useEffect(() => {
     const src = focusSource.current;
-    const onPointerDown = () => {
+    const onPointerDown = (e: PointerEvent) => {
       src.pressing = true;
+      // A press on the control that already has focus fires no focusin: it is click-focused from now on.
+      const active = document.activeElement;
+      if (active && active !== document.body && e.target instanceof Node && active.contains(e.target)) src.clickFocused = active;
     };
     const onFocusIn = (e: FocusEvent) => {
       src.clickFocused = src.pressing ? e.target : null;
@@ -534,7 +541,7 @@ export function SolitaireGame(props: ArcadeGameProps = {}) {
         if (key === 'Enter' && keyStaysOnButton(e.target, true, src.clickFocused)) return;
         if (key === 'Enter') {
           e.preventDefault();
-          releaseFocus(e.target);
+          releaseFocus(e.target, src.clickFocused);
           o.confirmDialog();
         } else if (key === 'Escape') {
           e.preventDefault();
@@ -546,7 +553,7 @@ export function SolitaireGame(props: ArcadeGameProps = {}) {
         // A focused pile or button handles itself.
         if (keyStaysOnButton(e.target, o.overlayUp, src.clickFocused) || o.interactive) return;
         e.preventDefault();
-        releaseFocus(e.target);
+        releaseFocus(e.target, src.clickFocused);
         o.primary();
         return;
       }

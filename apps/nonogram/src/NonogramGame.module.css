@@ -292,11 +292,10 @@
 
 /* ── Picker ─────────────────────────────────────────────────── */
 .picker {
+  /* No scroll box of its own: the side panel grows, so the 20 × 20 group is never hidden below a fold
+     (overlay scrollbars show no affordance). */
   display: grid;
   gap: 10px;
-  max-height: 320px;
-  overflow: auto;
-  padding-right: 2px;
 }
 
 .pickHead {
@@ -360,8 +359,9 @@
   background: var(--text);
 }
 
-/* Too narrow for the board column and the side panel side by side (360 + 18 + 240 px and some room): stack them. */
-@container (max-width: 640px) {
+/* Side by side only once the board column can reach its full 560 px (+ 4 px frame padding, 18 px gap, 300 px
+   panel ≈ 882 px): below that, the stacked board is the bigger one, so the cells never shrink as the game widens. */
+@container (max-width: 899px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }

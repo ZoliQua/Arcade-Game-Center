@@ -28,9 +28,20 @@ describe('board fit (the real measurements run in Chromium, see the release note
     expect(rule('.layout')).toMatch(/grid-template-columns:\s*minmax\(360px,\s*1fr\)/);
   });
 
+  it('the picture picker has no scroll box of its own: every size group is in view as the panel grows', () => {
+    expect(rule('.picker')).not.toMatch(/max-height|overflow/);
+    render(<NonogramGame />);
+    for (const n of ['10 × 10', '15 × 15', '20 × 20']) {
+      const g = screen.getByRole('group', { name: n });
+      for (let el: HTMLElement | null = g; el; el = el.parentElement) expect(getComputedStyle(el).overflowY).not.toMatch(/auto|scroll/);
+    }
+  });
+
   it('the side panel moves under the board when the game itself is narrow (the portal has a sidebar)', () => {
     expect(rule('.game')).toMatch(/container-type:\s*inline-size/);
-    expect(css).toMatch(/@container\s*\(max-width:\s*640px\)\s*\{\s*\.layout\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+    // side by side only once the board column can reach its full 560 px: below that, stacking gives the bigger
+    // board, so the cells never shrink while the window widens
+    expect(css).toMatch(/@container\s*\(max-width:\s*899px\)\s*\{\s*\.layout\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
     expect(css).not.toMatch(/@media \(max-width: 760px\)/);
   });
 

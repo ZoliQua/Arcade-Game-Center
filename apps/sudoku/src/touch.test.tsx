@@ -81,8 +81,9 @@ describe('Sudoku touch controls', () => {
     expect(pad('Digit 1')).toBeTruthy();
   });
 
-  it('the pad greys out a digit once all nine are placed', () => {
+  it('with the mistake check on, the pad greys out a digit once all nine are placed', () => {
     const { container } = started(true);
+    tap(screen.getByRole('button', { name: 'Check mistakes' }));
     for (const c of EMPTY_CELLS.filter((c) => SOLUTION[c] === 1)) {
       tap(cell(container, c));
       tap(pad('Digit 1'));

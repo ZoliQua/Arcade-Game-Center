@@ -41,11 +41,53 @@ describe('overlay shortcuts after a mouse click', () => {
     expect(stat('Level')).toBe('2/20');
   });
 
-  it('a button reached with the keyboard keeps Enter', () => {
+  it('a setup button reached with the keyboard keeps Space', () => {
+    render(<NutSortGame />);
+    const glass = screen.getByRole('button', { name: 'Glass' });
+    act(() => glass.focus());
+    keyOn(glass, ' ');
+    expect(screen.getByRole('dialog', { name: 'Nut Sort' })).toBeTruthy();
+  });
+
+  it('a bolt reached with the keyboard gives Enter to the start card (the locked board ignores it)', () => {
     render(<NutSortGame />);
     const b = bolt(0);
     act(() => b.focus());
     keyOn(b, 'Enter');
-    expect(screen.getByRole('dialog', { name: 'Nut Sort' })).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+/** The key pressed on whatever has focus, as a browser sends it. */
+const keyActive = (k: string) => act(() => void fireEvent.keyDown(document.activeElement ?? window, { key: k }));
+
+describe('keyboard-only play keeps the card keys', () => {
+  it('Enter on the level card goes on while a bolt has keyboard focus', () => {
+    render(<NutSortGame />);
+    keyActive(' ');
+    act(() => bolt(0).focus()); // Tab onto the board
+    for (const [from, to] of LEVELS[0].solution) {
+      keyActive(String(from + 1));
+      keyActive(String(to + 1));
+      wait(MOVE_MS + 10);
+    }
+    wait(RESULT_DELAY_MS);
+    expect(screen.getByRole('dialog', { name: 'Level 1 solved' })).toBeTruthy();
+    expect(document.activeElement?.getAttribute('role')).toBe('button');
+    keyActive('Enter');
+    expect(stat('Level')).toBe('2/20');
+  });
+
+  it('a button that had keyboard focus and is then clicked gives Enter to the card', () => {
+    render(<NutSortGame />);
+    const glass = screen.getByRole('button', { name: 'Glass' });
+    act(() => glass.focus());
+    act(() => {
+      fireEvent.pointerDown(glass, { button: 0 });
+      fireEvent.pointerUp(glass, { button: 0 });
+      fireEvent.click(glass);
+    });
+    keyOn(glass, ' ');
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

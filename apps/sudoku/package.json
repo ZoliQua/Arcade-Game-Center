@@ -1,6 +1,6 @@
 {
   "name": "@arcade/sudoku",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "Type-safe Sudoku in React + Vite + TypeScript — four difficulty levels graded by human solving techniques, pencil notes, shared Zoltan’s Arcade stats. Part of Arcade-Game-Center.",

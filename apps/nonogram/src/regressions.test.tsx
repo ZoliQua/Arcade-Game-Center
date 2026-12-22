@@ -61,7 +61,7 @@ describe('one stroke per pointer', () => {
   it('a second finger neither replaces the stroke nor commits it when it lifts', () => {
     const { container } = start();
     const T1 = { pointerType: 'touch', pointerId: 1 };
-    const T2 = { pointerType: 'touch', pointerId: 2 };
+    const T2 = { pointerType: 'touch', pointerId: 2, isPrimary: false };
     act(() => down(cell(container, 12), T1));
     act(() => down(cell(container, 30), T2));
     act(() => enter(cell(container, 13), T1));
@@ -71,6 +71,29 @@ describe('one stroke per pointer', () => {
     expect(cell(container, 13).dataset.preview).toBe('true'); // finger 1's stroke is still in progress
     act(() => up(cell(container, 13), T1));
     expect([12, 13, 30, 31].map((i) => cell(container, i).dataset.mark)).toEqual(['1', '1', '0', '0']);
+  });
+});
+
+describe('a lost pointerup', () => {
+  it('a new primary press drops the stale stroke (uncommitted) and starts its own', () => {
+    const { container } = start();
+    act(() => down(cell(container, 12), { pointerType: 'touch', pointerId: 1 }));
+    // the browser never sends pointerup / pointercancel for pointer 1; the next touch is primary again
+    act(() => down(cell(container, 30), { pointerType: 'touch', pointerId: 7 }));
+    act(() => up(cell(container, 30), { pointerType: 'touch', pointerId: 7 }));
+    expect(cell(container, 30).dataset.mark).toBe('1');
+    expect(cell(container, 12).dataset.mark).toBe('0');
+    act(() => tap(cell(container, 40)));
+    expect(cell(container, 40).dataset.mark).toBe('1'); // the board is not frozen
+  });
+
+  it('a mouse press after a lost mouseup (same pointer id) starts afresh too', () => {
+    const { container } = start();
+    act(() => down(cell(container, 12)));
+    act(() => down(cell(container, 30)));
+    act(() => up(cell(container, 30)));
+    expect(cell(container, 30).dataset.mark).toBe('1');
+    expect(cell(container, 12).dataset.mark).toBe('0');
   });
 });
 
@@ -165,5 +188,21 @@ describe('overlay shortcuts after a mouse click', () => {
     keyOn(cancel, 'Enter');
     // the focused Cancel answers Enter itself (natively); the game does not confirm on top of it
     expect(screen.getByRole('dialog', { name: 'Start another picture?' })).toBeTruthy();
+  });
+});
+
+describe('a button that had keyboard focus and is then clicked', () => {
+  it('gives Space to the start card', () => {
+    render(<NonogramGame />);
+    const check = button('Check mistakes');
+    act(() => check.focus());
+    act(() => {
+      fireEvent.pointerDown(check, { pointerId: 1, pointerType: 'mouse', button: 0 });
+      fireEvent.pointerUp(check, { pointerId: 1, pointerType: 'mouse', button: 0 });
+      fireEvent.click(check);
+    });
+    keyOn(check, ' ');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(check.getAttribute('aria-pressed')).toBe('true');
   });
 });

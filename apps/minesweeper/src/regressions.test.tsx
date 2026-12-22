@@ -50,3 +50,18 @@ describe('overlay shortcuts after a mouse click', () => {
     expect(board().getAttribute('data-cols')).toBe('30');
   });
 });
+
+describe('a button that had keyboard focus and is then clicked', () => {
+  it('gives Space to the start card', () => {
+    render(<MinesweeperGame />);
+    const hex = button('Hexagonal');
+    act(() => hex.focus());
+    act(() => {
+      fireEvent.pointerDown(hex, { button: 0 });
+      fireEvent.pointerUp(hex, { button: 0 });
+      fireEvent.click(hex);
+    });
+    keyOn(hex, ' ');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});

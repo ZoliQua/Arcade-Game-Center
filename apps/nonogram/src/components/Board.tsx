@@ -40,7 +40,8 @@ function between(from: number, to: number, axis: 'row' | 'col', n: number): numb
  * The nonogram: column clues on top, row clues left. A press starts a stroke, the first cell decides
  * set or clear, dragging extends it along the row or column of the first two cells, and the release
  * commits it as one action. Right click and a touch or pen long press use the cross tool (a held mouse button
- * keeps the selected tool). A stroke belongs to one pointer: a second finger meanwhile is ignored.
+ * keeps the selected tool). A stroke belongs to one pointer: a second finger meanwhile is ignored, a new primary
+ * press after a lost release drops the stale stroke.
  * Focusing a cell (Tab, arrows) selects it.
  * Marks never rely on colour: filled is a solid square, a cross is ✕, a wrong fill gets a ✕ and a dashed outline.
  */
@@ -97,7 +98,14 @@ export function Board(props: BoardProps) {
 
   /** Starts a stroke; false when the press is ignored (locked board, middle button, a second pointer). */
   const begin = (e: ReactPointerEvent, i: number): boolean => {
-    if (!interactive || e.button === 1 || dragRef.current) return false;
+    if (!interactive || e.button === 1) return false;
+    if (dragRef.current) {
+      // A second finger during a live stroke is ignored. A new primary press (a mouse, or a touch that starts a
+      // new sequence) means the tracked pointer was released and its pointerup / pointercancel was lost: drop that
+      // stale stroke uncommitted and start this one.
+      if (!e.isPrimary) return false;
+      ender.end(false);
+    }
     try {
       (e.target as Element).releasePointerCapture?.(e.pointerId); // touch: let the other cells see the finger
     } catch {

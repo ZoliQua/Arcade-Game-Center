@@ -34,7 +34,11 @@ const isButtonTarget = (target: EventTarget | null): boolean =>
  */
 const keyStaysOnButton = (target: EventTarget | null, overlayUp: boolean, clickFocused: EventTarget | null): boolean => {
   if (!isButtonTarget(target)) return false;
-  if (!overlayUp || (target as Element).closest('.arc-overlay')) return true;
+  if (!overlayUp) return true;
+  const el = target as Element;
+  if (el.closest('.arc-overlay')) return true;
+  // A control of the (locked) board never answers while a card is up, even with keyboard focus: the card takes it.
+  if (el.closest('.arc-game__board')) return false;
   return target !== clickFocused;
 };
 
@@ -59,8 +63,11 @@ export function useNutSortKeys(opts: NutSortKeyOptions): void {
     // The element a pointer press focused (a clicked bolt or button); a key press or keyboard focus clears it.
     let pressing = false;
     let clickFocused: EventTarget | null = null;
-    const onPointerDown = () => {
+    const onPointerDown = (e: PointerEvent) => {
       pressing = true;
+      // A press on the control that already has focus fires no focusin: it is click-focused from now on.
+      const active = document.activeElement;
+      if (active && active !== document.body && e.target instanceof Node && active.contains(e.target)) clickFocused = active;
     };
     const onFocusIn = (e: FocusEvent) => {
       clickFocused = pressing ? e.target : null;
@@ -92,7 +99,7 @@ export function useNutSortKeys(opts: NutSortKeyOptions): void {
         if (!o.onPrimary || keyStaysOnButton(event.target, o.overlayUp?.() ?? false, clickFocused)) return;
         event.preventDefault();
         // A click-focused button gives the key up: drop its focus so the key's release cannot click it as well.
-        if (isButtonTarget(event.target)) (event.target as HTMLElement).blur();
+        if (event.target === clickFocused && isButtonTarget(event.target)) (event.target as HTMLElement).blur();
         o.onPrimary();
         return;
       }

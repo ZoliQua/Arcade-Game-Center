@@ -72,3 +72,53 @@ describe('overlay shortcuts after a mouse click', () => {
     expect(container.querySelector('[data-size="10"]')).toBeTruthy();
   });
 });
+
+/** The key pressed on whatever has focus, as a browser sends it. */
+const keyActive = (k: string) => act(() => void fireEvent.keyDown(document.activeElement ?? window, { key: k }));
+
+describe('keyboard-only play keeps the card keys', () => {
+  function keyboardGame() {
+    render(<DamaGame />);
+    act(() => void fireEvent.click(button('Easy')));
+    keyActive(' ');
+    keyActive('ArrowRight'); // the cursor focuses a board square
+    expect(document.activeElement?.hasAttribute('data-sq')).toBe(true);
+  }
+
+  it('P then Space resumes while a board square has keyboard focus', () => {
+    keyboardGame();
+    keyActive('p');
+    expect(screen.getByRole('dialog', { name: 'Paused' })).toBeTruthy();
+    keyActive(' ');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement?.hasAttribute('data-sq')).toBe(true); // keyboard focus stays on the board
+  });
+
+  it('R then Enter confirms the restart while a board square has keyboard focus', () => {
+    const { container } = render(<DamaGame />);
+    act(() => void fireEvent.click(button('Easy')));
+    keyActive(' ');
+    act(() => void fireEvent.click(cell(container, 5, 0)));
+    act(() => void fireEvent.click(cell(container, 4, 1)));
+    act(() => void vi.advanceTimersByTime(1500));
+    keyActive('ArrowRight');
+    keyActive('r');
+    expect(screen.getByRole('dialog', { name: 'Start over?' })).toBeTruthy();
+    keyActive('Enter');
+    expect(screen.queryByRole('dialog', { name: 'Start over?' })).toBeNull();
+    expect(cell(container, 5, 0).dataset.piece).toBe('white');
+  });
+
+  it('a setup button that had keyboard focus and is then clicked gives Space to the card', () => {
+    render(<DamaGame />);
+    const hard = button('Hard');
+    act(() => hard.focus());
+    act(() => {
+      fireEvent.pointerDown(hard, { button: 0 });
+      fireEvent.pointerUp(hard, { button: 0 });
+      fireEvent.click(hard);
+    });
+    keyOn(hard, ' ');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});

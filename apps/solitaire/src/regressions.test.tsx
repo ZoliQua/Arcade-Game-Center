@@ -55,3 +55,34 @@ describe('overlay shortcuts after a mouse click', () => {
     expect(document.querySelectorAll('[data-pile="tableau"]')).toHaveLength(10);
   });
 });
+
+/** The key pressed on whatever has focus, as a browser sends it. */
+const keyActive = (k: string) => act(() => void fireEvent.keyDown(document.activeElement ?? window, { key: k }));
+
+describe('keyboard-only play keeps the card keys', () => {
+  it('P then Enter resumes while a pile has keyboard focus', () => {
+    render(<SolitaireGame />);
+    keyActive('Enter');
+    const pile = document.querySelector<HTMLElement>('[data-pile="tableau"][data-index="0"]')!;
+    act(() => pile.focus()); // Tab onto a pile
+    expect(document.activeElement).toBe(pile);
+    keyActive('p');
+    expect(screen.getByRole('dialog', { name: 'Paused' })).toBeTruthy();
+    keyActive('Enter');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(pile);
+  });
+
+  it('a mode button that had keyboard focus and is then clicked gives Enter to the card', () => {
+    render(<SolitaireGame />);
+    const freecell = button('FreeCell');
+    act(() => freecell.focus());
+    act(() => {
+      fireEvent.pointerDown(freecell, { button: 0 });
+      fireEvent.pointerUp(freecell, { button: 0 });
+      fireEvent.click(freecell);
+    });
+    keyOn(freecell, 'Enter');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
