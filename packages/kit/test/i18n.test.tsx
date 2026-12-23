@@ -7,7 +7,7 @@ import { applyLang, LANG_EVENT, LANG_KEY, LANGS, readLang, type Messages } from 
 import { useLang, useMessages } from '../src/hooks';
 import { applyDental } from '../src/dental';
 import { formatNumber } from '../src/format';
-import { ARCADE_GAMES, ARCADE_PORTAL_URL, gameName, gameTagline } from '../src/registry';
+import { ARCADE_GAMES, ARCADE_PORTAL_URL, gameInfo, gameName, gameTagline } from '../src/registry';
 import { ArcadeShell } from '../src/components/ArcadeShell';
 import { SaveBadge, StatusPill } from '../src/components/ArcadeUI';
 import { DecayedTooth, Germ, GoldCrown, Molar, PasteDrop, Probe, SmileTooth, Tooth, Toothbrush } from '../src/components/DentalIcons';
@@ -169,6 +169,28 @@ describe('registry and format', () => {
     expect(gameName('dama', 'en')).toBe('Checkers');
     expect(gameName('sudoku', 'hu')).toBe('Szudoku');
     expect(gameName('nonogram', 'de')).toBe('Nonogramm');
+  });
+
+  it('registers Reversi, Mahjong solitaire and Word guess with taglines and accent colours in both themes', () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/arcade.css'), 'utf8');
+    const [dark, light] = css.split(/\[data-theme=['"]?light['"]?\]/);
+    const ids = ARCADE_GAMES.map((g) => g.id);
+    for (const id of ['reversi', 'mahjong', 'wordguess'] as const) {
+      expect(ids).toContain(id);
+      const g = ARCADE_GAMES.find((x) => x.id === id)!;
+      for (const l of LANGS) expect(gameTagline(id, l).trim().length).toBeGreaterThan(10);
+      expect(dark).toContain(`${g.colorVar}:`);
+      expect(light).toContain(`${g.colorVar}:`);
+      expect(g.repo).toMatch(/^https:\/\/github\.com\/ZoliQua\/.+-Game$/);
+    }
+    expect(gameName('mahjong', 'hu')).toBe('Mahjong pasziánsz');
+    expect(gameName('mahjong', 'de')).toBe('Mahjong-Solitär');
+    expect(gameName('mahjong', 'en')).toBe('Mahjong Solitaire');
+    expect(gameName('wordguess', 'hu')).toBe('Szókitaláló');
+    expect(gameName('wordguess', 'de')).toBe('Worträtsel');
+    expect(gameName('wordguess', 'en')).toBe('Word Guess');
+    expect(gameName('reversi', 'de')).toBe('Reversi');
+    expect(gameInfo('wordguess').tag).toBe('Word');
   });
 
   it('formats numbers with the locale grouping', () => {

@@ -38,6 +38,9 @@ const REPOS = {
   dama: { dir: 'Checkers-Game', name: 'Checkers' },
   sudoku: { dir: 'Sudoku-Game', name: 'Sudoku' },
   nonogram: { dir: 'Nonogram-Game', name: 'Nonogram' },
+  reversi: { dir: 'Reversi-Game', name: 'Reversi' },
+  mahjong: { dir: 'Mahjong-Solitaire-Game', name: 'Mahjong Solitaire' },
+  wordguess: { dir: 'Word-Guess-Game', name: 'Word Guess' },
   center: { dir: 'Arcade-Game-Center', name: 'Arcade-Game-Center', monorepo: true },
 };
 
