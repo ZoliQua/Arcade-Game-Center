@@ -283,11 +283,10 @@ export const IconReversi = ({ size = 18, color = 'currentColor' }: IconProps) =>
 
 export const IconMahjong = ({ size = 18, color = 'currentColor' }: IconProps) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.4" strokeLinejoin="round">
-    {/* Stacked tiles; the top one carries a numeral (three bars over a dot row). */}
-    <rect x="3" y="7" width="12" height="14" rx="1.8" opacity="0.5" />
-    <rect x="6" y="4" width="12" height="14" rx="1.8" fill="var(--bg-1, #11152d)" />
-    <path d="M9 8.5h6M9 11h6M9 13.5h6" strokeLinecap="round" />
-    <path d="M18 18v1.2a1.8 1.8 0 0 1-1.8 1.8H9" opacity="0.5" strokeLinecap="round" />
+    {/* Two stacked tiles: the lower one peeks out left and below; the top one carries a numeral (a 3). */}
+    <path d="M7 7H5.8A1.8 1.8 0 0 0 4 8.8v10.4A1.8 1.8 0 0 0 5.8 21h8.4a1.8 1.8 0 0 0 1.8-1.8V17" opacity="0.55" />
+    <rect x="7" y="3" width="12" height="14" rx="1.8" />
+    <path d="M10.4 6.6h5.2l-3.3 3.5c1.9-.1 3.3.9 3.3 2.5 0 1.6-1.4 2.7-3.2 2.7-1 0-1.9-.3-2.5-.9" strokeLinecap="round" />
   </svg>
 );
 
