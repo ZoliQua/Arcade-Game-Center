@@ -9,9 +9,9 @@
 
 [English](README.md) · [Deutsch](README.de.md) · **Magyar**
 
-Egy portál tizennyolc böngészős játékhoz — **Tetris, Snake, 2048, Pac-Man, Amőba (Gomoku), Tic-Tac-Toe, Breakout, Space
+Egy portál huszonegy böngészős játékhoz — **Tetris, Snake, 2048, Pac-Man, Amőba (Gomoku), Tic-Tac-Toe, Breakout, Space
 Invaders, Négy a sorban (Connect Four), Nut Sort, Texas Hold'em, Aknakereső (Minesweeper), Pasziánsz (Solitaire), Ulti,
-Snapszer, Dáma (Checkers), Szudoku és Nonogram** — egy dizájnrendszerrel, egy pontozási modellel, automatikus mentéssel és folytatással, a kezdőlapon élő
+Snapszer, Dáma (Checkers), Szudoku, Nonogram, Reversi, Mahjong pasziánsz és Szókitaláló** — egy dizájnrendszerrel, egy pontozási modellel, automatikus mentéssel és folytatással, a kezdőlapon élő
 bemutató demókkal és globális ranglistával. Minden játékban egy koppintásra ott a szabály, bármelyik menetet befejezheted
 idő előtt úgy, hogy a pontod felkerüljön a ranglistára, telefonon pedig minden érintéssel és teljes képernyőn játszható.
 Minden játék a **saját repójában** is megvan, és önállóan is buildelhető és futtatható.
@@ -64,6 +64,9 @@ Minden játék a **saját repójában** is megvan, és önállóan is buildelhet
 | ♟️ Dáma | [Checkers-Game](https://github.com/ZoliQua/Checkers-Game) | Stratégia — magyar 8×8-as és nemzetközi 10×10-es dáma α-β gépi ellenfél vagy barát ellen | `apps/dama` |
 | 🔳 Szudoku | [Sudoku-Game](https://github.com/ZoliQua/Sudoku-Game) | Logikai — frissen generált, egyértelmű feladványok négy nehézségen, ceruzajegyzetek, visszavonás, segítség | `apps/sudoku` |
 | 🖼️ Nonogram | [Nonogram-Game](https://github.com/ZoliQua/Nonogram-Game) | Logikai — képrejtvények 10×10, 15×15 és 20×20 méretben, fogas képsorozat, mind soronként megoldható | `apps/nonogram` |
+| 🌓 Reversi | [Reversi-Game](https://github.com/ZoliQua/Reversi-Game) | Stratégia — fordítsd át az ellenfél korongjait a 8×8-as táblán, α-β gépi ellenfél három szinten vagy barát ellen, passzok kezelése, visszavonás könnyű szinten | `apps/reversi` |
+| 🀫 Mahjong pasziánsz | [Mahjong-Solitaire-Game](https://github.com/ZoliQua/Mahjong-Solitaire-Game) | Logikai — 144 egymásra rakott lap öt elrendezésben, minden leosztás megoldható, tipp, visszavonás és keverés, amely sosem hagy holtállást | `apps/mahjong` |
+| 🔤 Szókitaláló | [Word-Guess-Game](https://github.com/ZoliQua/Word-Guess-Game) | Szójáték — találd ki az ötbetűs szót hat próbából angolul, magyarul vagy németül, színnel és szimbólummal jelölt tippek, fogászati szókészlet | `apps/wordguess` |
 
 ## ✨ Funkciók
 
@@ -75,7 +78,7 @@ Minden játék a **saját repójában** is megvan, és önállóan is buildelhet
 - 🏆 **Egy pontozási modell** — minden befejezett menetet pontosan egyszer, ugyanazokkal a szabályokkal rögzít (rekord, játszmák, győzelmek, összpontszám, játékidő); a párbajjátékok egy közös körpont-képletet használnak
 - 🧭 **Hash alapú útvonalak** — `#/play/snake`, `#/leaderboard`, `#/settings`: az újratöltés, a könyvjelzők és a vissza gomb egyszerűen működnek
 - 🌍 **Három nyelv** — angol, magyar és német minden játékban és a portálban, a felső sávból vagy a beállításokból; a `?lang=en|hu|de` linkből is átadja a nyelvet, a számok pedig a nyelv szerinti tagolást követik
-- 🦷 **Fogas mód** — egy „Fogas mód” / "Dental mode" / „Zahnmodus” kapcsoló, alapból kikapcsolva (vagy `?dental=1`), közös a portálban és mind a tizennyolc játékban; mindegyik fogakat, fogkeféket és fogkrémet kap; csak a megjelenés változik
+- 🦷 **Fogas mód** — egy „Fogas mód” / "Dental mode" / „Zahnmodus” kapcsoló, alapból kikapcsolva (vagy `?dental=1`), közös a portálban és mind a huszonegy játékban; mindegyik fogakat, fogkeféket és fogkrémet kap; csak a megjelenés változik
 - 🌗 **Egy dizájnrendszer** — tokenek és `arc-*` komponensek közösen a portálban és minden játékban, sötét és világos téma (**T**), a lapok között szinkronban
 - 📊 **Élő fejléc** — az állapot, a pontszám és a menetidő egyenesen a futó játékból jön
 - 🌍 **Globális ranglista** — kis PHP + MySQL API kéréskorláttal és ésszerűségi plafonokkal
@@ -98,7 +101,7 @@ npm run dev:game @arcade/gomoku   # bármelyik játék önmagában, egyenesen az
 apps/
   portal/        @arcade/portal    a játékosoknak szóló Vite-alkalmazás (kezdőlap, játék, ranglista, beállítások)
   tetris/ snake/ 2048/ pacman/ gomoku/ tictactoe/ breakout/ invaders/ connect4/ nutsort/ holdem/
-  minesweeper/ solitaire/ ulti/ snapszer/ dama/ sudoku/ nonogram/
+  minesweeper/ solitaire/ ulti/ snapszer/ dama/ sudoku/ nonogram/ reversi/ mahjong/ wordguess/
                  @arcade/<id>      minden önálló repó tükre: src/, index.html, public/, vite.config.ts
 packages/
   kit/           @arcade/kit       közös futtatókörnyezet: statisztika, mentések, téma, hookok, érintés, teljes képernyő, szabályok, befejezés, magyar kártya, arcade.css

@@ -25,6 +25,27 @@ server rewrites.
 
 The first request creates the table automatically.
 
+### Upgrading to v3.4 (twenty-one games)
+
+Add Reversi, Mahjong solitaire and Word guess to the live `_config.php` `max_score` map, otherwise their scores are rejected
+with `unknown_game` (Reversi: a hard 64–0 win; Mahjong: the game-wide score cap, a cleared board on par without undo, hints or
+shuffles; Word guess: the run-wide score cap; a first-try word is worth 120, ×3 at the streak):
+
+```php
+'reversi'     => 1500,
+'mahjong'     => 3000,
+'wordguess'   => 5000,
+```
+
+Upload the whole `apps/portal/dist/` (`--delete` replaces the old bundle); the ready-made bundle is
+`arcade-deploy/arcade-v3.4.0/` (also `arcade-v3.4.0.zip`, notes in `arcade-v3.4.0-config-notes.txt`). Before uploading, run
+the headless iPhone smoke run over the build:
+
+```bash
+npm run build
+CHROMIUM_PATH=/path/to/chrome-headless-shell node scripts/mobile-smoke.mjs   # 21 lines, all OK
+```
+
 ### Upgrading to v3.3 (eighteen games)
 
 Add Checkers (`dama`), Sudoku and Nonogram to the live `_config.php` `max_score` map, otherwise their scores are rejected
@@ -165,5 +186,5 @@ credentials stay the same once `api/` (with `_config.php`) is copied server-side
    browsers. Leave the old `api/` in place; removing it is a manual decision.
 5. Browser data (local stats, autosaves, nickname, settings) is **not** migrated — it is stored per origin, so
    players start fresh on the new domain. The server-side leaderboard is kept (same database, same credentials).
-6. Verify live: the landing page lists all eighteen games and the demos animate, a game plays, a leaderboard GET
+6. Verify live: the landing page lists all twenty-one games and the demos animate, a game plays, a leaderboard GET
    answers for every game id, `api/_config.php` returns 403, Google Tag Manager loads, no console errors.

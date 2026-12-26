@@ -3,6 +3,36 @@
 All notable changes to Arcade-Game-Center. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning: [SemVer](https://semver.org/).
 
+## [3.4.0] — 2026-12-26
+
+### Added
+- **Reversi**, **Mahjong solitaire** and **Word guess** join the arcade (twenty-one games), each from its own standalone repo
+  (v1.0.0) ([Reversi-Game](https://github.com/ZoliQua/Reversi-Game),
+  [Mahjong-Solitaire-Game](https://github.com/ZoliQua/Mahjong-Solitaire-Game),
+  [Word-Guess-Game](https://github.com/ZoliQua/Word-Guess-Game)) mirrored into `apps/reversi`, `apps/mahjong` and
+  `apps/wordguess`:
+  - Reversi („Reversi”, „Reversi”): an 8×8 board, a pass when a side has no legal move, the game ends the moment neither side
+    can move, three α-β AI levels with an endgame solver on hard or a friend on the same device; undo on easy.
+  - Mahjong solitaire („Mahjong pasziánsz”, „Mahjong-Solitär”): 144 tiles in five layouts, every deal solvable, hints, undo and
+    a shuffle that never leaves a dead board; a best score per layout.
+  - Word guess („Szókitaláló”, „Worträtsel”): a five-letter word in six tries in English, Hungarian or German, repeated letters
+    marked exactly, Hungarian digraphs (`cs`, `sz`, `dzs` …) as one letter, a normal and a dental word set, streak scoring.
+- Kit registry entries and `--game-*` accent tokens (added on 2026-12-23), the new `Word` genre tag („Szójáték”, „Wortspiel”);
+  sidebar / card icons `IconReversi` (two discs, one ringed), `IconMahjong` (stacked tiles with a numeral) and `IconWordguess`
+  (a row of letter tiles with a tick).
+- `arcade-api`: `max_score` caps for `reversi` (1,500), `mahjong` (3,000) and `wordguess` (5,000).
+- `scripts/mobile-smoke.mjs` covers the three new games (tap a legal square, tap a free tile, tap a letter key): 21 games.
+
+### Changed
+- Landing headline „Huszonegy klasszikus egy helyen.” / "Twenty-one classics, one home." / „Einundzwanzig Klassiker unter einem
+  Dach.”; package and page descriptions list all twenty-one games. Portal version 3.4.
+- The eighteen existing games are mirrored at their patch releases (vendored kit with the three new registry entries, family
+  table with twenty-one games): Tetris 1.3.2, Snake 2.3.2, 2048 1.3.2, Pac-Man 1.3.2, Gomoku 2.3.2, Tic-Tac-Toe 2.3.2,
+  Breakout 1.2.2, Space Invaders 1.2.2, Connect Four 1.2.4, Nut Sort 1.2.4, Texas Hold'em 1.2.4, Minesweeper 1.1.4,
+  Solitaire 1.1.4, Ulti 1.1.2, Snapszer 1.0.2, Checkers 1.0.3, Sudoku 1.0.3, Nonogram 1.0.3.
+- `scripts/sync-games.mjs`: the three new ids are no longer pending; every registered game needs its sibling repo.
+- The portal's type declarations know `*?raw` imports (Word guess loads its word lists as raw text).
+
 ## [3.3.2] — 2026-12-22
 
 ### Fixed
