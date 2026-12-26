@@ -5,6 +5,12 @@ declare module '*.module.css' {
 
 declare module '*.css';
 
+/** Word guess loads its word lists as raw text (`import('…/answers.txt?raw')`). */
+declare module '*?raw' {
+  const text: string;
+  export default text;
+}
+
 interface ImportMetaEnv {
   readonly BASE_URL: string;
   readonly VITE_ARCADE_API_BASE?: string;

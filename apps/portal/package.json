@@ -1,9 +1,9 @@
 {
   "name": "@arcade/portal",
-  "version": "3.3.2",
+  "version": "3.4.0",
   "private": true,
   "type": "module",
-  "description": "The Zoltan's Arcade portal app: landing page with live demos, all eighteen games, stats, saves, leaderboard and settings.",
+  "description": "The Zoltan's Arcade portal app: landing page with live demos, all twenty-one games, stats, saves, leaderboard and settings.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p . && vite build",
@@ -19,10 +19,12 @@
     "@arcade/holdem": "*",
     "@arcade/invaders": "*",
     "@arcade/kit": "*",
+    "@arcade/mahjong": "*",
     "@arcade/minesweeper": "*",
     "@arcade/nonogram": "*",
     "@arcade/nutsort": "*",
     "@arcade/pacman": "*",
+    "@arcade/reversi": "*",
     "@arcade/snake": "*",
     "@arcade/snapszer": "*",
     "@arcade/solitaire": "*",
@@ -30,6 +32,7 @@
     "@arcade/tetris": "*",
     "@arcade/tictactoe": "*",
     "@arcade/ui": "*",
+    "@arcade/wordguess": "*",
     "@arcade/ulti": "*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

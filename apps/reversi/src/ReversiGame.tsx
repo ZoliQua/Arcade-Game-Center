@@ -1,0 +1,593 @@
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from 'react';
+import {
+  ARCADE_KEYS,
+  clearSession,
+  FinishButton,
+  formatClock,
+  formatNumber,
+  FullscreenButton,
+  gameName,
+  GameOverlay,
+  isKey,
+  KeyHelp,
+  readJSON,
+  RulesButton,
+  SaveBadge,
+  shouldIgnoreKey,
+  StatPanel,
+  TouchHelp,
+  useArcadeRun,
+  useDental,
+  useImmersive,
+  useKitMessages,
+  useLang,
+  useMessages,
+  useRestoredSession,
+  useRunTimer,
+  useSessionAutosave,
+  writeJSON,
+  type ArcadeGameProps,
+  type ArcadeStatus,
+  type OverlayAction,
+} from './arcade';
+import { Board } from './components/Board';
+import { DentalToggle } from './components/DentalToggle';
+import { DiscView } from './components/DiscView';
+import { Setup } from './components/Setup';
+import { useAITurn } from './hooks/useAITurn';
+import { MESSAGES, OPPONENT_KEY, SIDE_KEY } from './i18n';
+import { counts, legalMoves, type Side } from './logic/board';
+import { initPlay, isAI, moveCursor, playReducer } from './logic/play';
+import { humanOutcome, MAX_SCORE, reversiScore } from './logic/scoring';
+import { isReversiSession, isSide, OPPONENTS, SESSION_SCHEMA, toSession, type Opponent, type ReversiSession } from './logic/session';
+import { useRulesSections } from './rules';
+import styles from './ReversiGame.module.css';
+
+const GAME = 'reversi' as const;
+const PREF_KEY = 'reversi.setup';
+const DEFAULT_SETUP: { opponent: Opponent; human: Side } = { opponent: 'medium', human: 'dark' };
+/** Lets the last move show before the result card covers the board. */
+export const RESULT_DELAY_MS = 800;
+/** How long the "passes" banner stays up. */
+export const PASS_BANNER_MS = 1500;
+
+type Phase = 'idle' | 'live' | 'paused';
+type Pending = { opponent: Opponent; human: Side } | 'restart';
+
+const NONE: ReadonlySet<number> = new Set();
+/** Where the keyboard cursor starts: d3, one of dark's opening moves. */
+const HOME_SQ = 19;
+
+const ARROWS: Record<string, 'up' | 'down' | 'left' | 'right'> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+
+function readSetup(): { opponent: Opponent; human: Side } {
+  const v = readJSON<unknown>(PREF_KEY, null) as { opponent?: unknown; human?: unknown } | null;
+  const opponent = OPPONENTS.includes(v?.opponent as Opponent) ? (v?.opponent as Opponent) : DEFAULT_SETUP.opponent;
+  const human = isSide(v?.human) ? v.human : DEFAULT_SETUP.human;
+  return { opponent, human };
+}
+
+/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. */
+function handlesActivationKeys(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el || typeof el.tagName !== 'string') return false;
+  return el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
+}
+
+/**
+ * Whether Space / Enter belong to the focused control rather than to the game. While an overlay card is shown,
+ * a control outside it that took focus from a pointer press (`clickFocused`) gives the keys up to the card, so
+ * the card's shortcut works and the key does not re-click that control. A control reached with the keyboard, or
+ * one inside the card, keeps them; a control of the locked board (a square, a cell, a pile) never does.
+ * (`:focus-visible` cannot tell: Chrome turns it on with the key press itself.)
+ */
+function keyStaysOnControl(target: EventTarget | null, overlayUp: boolean, clickFocused: EventTarget | null): boolean {
+  if (!handlesActivationKeys(target)) return false;
+  if (!overlayUp) return true;
+  const el = target as HTMLElement;
+  if (el.closest('.arc-overlay')) return true;
+  // A control of the (locked) board never answers while a card is up, even with keyboard focus: the card takes it.
+  if (el.closest('.arc-game__board')) return false;
+  return target !== clickFocused;
+}
+
+/** Drops a click-focused control's focus, so the key's release cannot activate it as well (keyboard focus stays). */
+function releaseFocus(target: EventTarget | null, clickFocused: EventTarget | null): void {
+  if (target === clickFocused && handlesActivationKeys(target)) (target as HTMLElement).blur();
+}
+
+export function ReversiGame(props: ArcadeGameProps = {}) {
+  const { embedded = false } = props;
+  const t = useMessages(MESSAGES);
+  const k = useKitMessages();
+  const [lang] = useLang();
+  const num = useCallback((n: number) => formatNumber(n, lang), [lang]);
+  const [dental] = useDental();
+  const rulesSections = useRulesSections();
+
+  const restoredEnv = useRestoredSession<ReversiSession>(GAME, SESSION_SCHEMA, isReversiSession);
+  // A finished game is never resumed: it has already been recorded.
+  const [boot] = useState(() => {
+    const data = restoredEnv?.data;
+    const usable = data && data.state.result === null ? data : null;
+    const setup = usable ? { opponent: usable.opponent, human: usable.human } : readSetup();
+    return { usable, play: initPlay(setup.opponent, setup.human, usable?.state) };
+  });
+  const restored = boot.usable;
+
+  const [play, dispatch] = useReducer(playReducer, boot.play);
+  const { game, opponent, human, resigned } = play;
+  const [phase, setPhase] = useState<Phase>(restored ? 'paused' : 'idle');
+  const [welcomeBack, setWelcomeBack] = useState(restored !== null);
+  const [runKey, setRunKey] = useState(0);
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [finishOpen, setFinishOpen] = useState(false);
+  const [showResult, setShowResult] = useState(false);
+  const [hideResult, setHideResult] = useState(false);
+  const [banner, setBanner] = useState<{ side: Side; at: number } | null>(null);
+  const [focusSq, setFocusSq] = useState(HOME_SQ);
+  const [focusTick, setFocusTick] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const immersive = useImmersive(rootRef);
+
+  const over = game.result !== null;
+  const ai = isAI(opponent);
+  const humanTurn = !ai || game.toMove === human;
+  const inProgress = !over && phase !== 'idle';
+  const interactive = phase === 'live' && !over && pending === null && !finishOpen && humanTurn;
+  const running = phase === 'live' && !over && pending === null && !finishOpen;
+
+  const legal = useMemo(() => (interactive ? new Set(legalMoves(game.board, game.toMove)) : NONE), [interactive, game]);
+  const { dark, light } = useMemo(() => counts(game.board), [game.board]);
+  const moveCount = game.history.length;
+  const flipped = useMemo(() => {
+    const prev = game.history[game.history.length - 1];
+    const set = new Set<number>();
+    if (prev) game.board.forEach((c, sq) => prev[sq] && prev[sq] !== c && set.add(sq));
+    return set;
+  }, [game]);
+
+  const status: ArcadeStatus = phase === 'idle' ? 'idle' : over ? 'gameOver' : phase === 'paused' || pending ? 'paused' : 'running';
+  const seconds = useRunTimer(running, runKey, runKey === 0 && restored ? (restoredEnv?.seconds ?? 0) : 0);
+
+  const score = over
+    ? reversiScore({
+        outcome: humanOutcome(game, human, resigned),
+        difficulty: ai ? opponent : null,
+        mine: human === 'dark' ? dark : light,
+        theirs: human === 'dark' ? light : dark,
+      })
+    : 0;
+
+  const stats = useArcadeRun({
+    gameId: GAME,
+    status,
+    score,
+    seconds,
+    runKey,
+    outcome: () => humanOutcome(game, human, resigned),
+    ranked: ai,
+    props,
+  });
+
+  const savedAt = useSessionAutosave({
+    gameId: GAME,
+    schema: SESSION_SCHEMA,
+    // Nothing worth saving before the first move; a fresh or finished game drops the old save.
+    enabled: (phase === 'live' || phase === 'paused') && !over && moveCount > 0,
+    discard: phase === 'idle' || over || moveCount === 0,
+    data: toSession(opponent, human, game, seconds),
+    seconds,
+    score: 0,
+  });
+
+  useAITurn(play, dispatch, running);
+
+  // A side that has to pass gets a text banner for a moment; the next move may follow at once.
+  // Shown once per pass: a pause, a resume or a restored save of the same position never re-shows it.
+  const bannerShownAt = useRef(boot.play.game.passed ? boot.play.game.history.length : -1);
+  useEffect(() => {
+    if (!game.passed) {
+      bannerShownAt.current = -1;
+      return;
+    }
+    if (running && bannerShownAt.current !== moveCount) {
+      bannerShownAt.current = moveCount;
+      setBanner({ side: game.passed, at: moveCount });
+    }
+  }, [running, game.passed, moveCount]);
+  useEffect(() => {
+    if (!banner) return;
+    const id = window.setTimeout(() => setBanner(null), PASS_BANNER_MS);
+    return () => window.clearTimeout(id);
+  }, [banner]);
+
+  // ── Run lifecycle ──────────────────────────────────────────
+  const start = useCallback((o: Opponent, h: Side) => {
+    dispatch({ type: 'new', opponent: o, human: h });
+    setPending(null);
+    setWelcomeBack(false);
+    setShowResult(false);
+    setHideResult(false);
+    setBanner(null);
+    bannerShownAt.current = -1;
+    setFocusSq(HOME_SQ);
+    setRunKey((n) => n + 1);
+  }, []);
+
+  const newGame = useCallback(() => {
+    start(opponent, human);
+    setPhase('live');
+  }, [start, opponent, human]);
+
+  const requestNew = useCallback(() => {
+    if (inProgress && moveCount > 0) setPending('restart');
+    else newGame();
+  }, [inProgress, moveCount, newGame]);
+
+  const applySetup = useCallback(
+    (o: Opponent, h: Side) => {
+      writeJSON(PREF_KEY, { opponent: o, human: h });
+      start(o, h);
+      setPhase('idle');
+    },
+    [start],
+  );
+
+  const changeSetup = useCallback(
+    (o: Opponent, h: Side) => {
+      if (inProgress && moveCount > 0) setPending({ opponent: o, human: h });
+      else applySetup(o, h);
+    },
+    [inProgress, moveCount, applySetup],
+  );
+
+  const confirmPending = useCallback(() => {
+    if (!pending) return;
+    if (pending === 'restart') newGame();
+    else applySetup(pending.opponent, pending.human);
+  }, [pending, newGame, applySetup]);
+  const cancelPending = useCallback(() => setPending(null), []);
+
+  const togglePause = useCallback(() => {
+    if (pending) return;
+    setWelcomeBack(false);
+    setPhase((p) => (p === 'live' ? 'paused' : p === 'paused' ? 'live' : p));
+  }, [pending]);
+
+  const finishEarly = useCallback(() => {
+    setWelcomeBack(false);
+    setPending(null);
+    dispatch({ type: 'resign' });
+    setShowResult(true);
+  }, []);
+
+  // Opening the rules pauses a live game; closing them leaves it paused.
+  const onRulesOpen = useCallback((open: boolean) => {
+    if (open) setPhase((p) => (p === 'live' ? 'paused' : p));
+  }, []);
+
+  const discardSave = useCallback(() => {
+    clearSession(GAME);
+    applySetup(opponent, human);
+  }, [applySetup, opponent, human]);
+
+  // The result card waits a moment so the last move is seen (a resignation shows at once).
+  useEffect(() => {
+    if (!over || resigned) return;
+    const id = window.setTimeout(() => setShowResult(true), RESULT_DELAY_MS);
+    return () => window.clearTimeout(id);
+  }, [over, resigned, runKey]);
+
+  // Leaving the tab pauses the game, so no clock runs unseen.
+  useEffect(() => {
+    if (phase !== 'live') return;
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') setPhase((p) => (p === 'live' ? 'paused' : p));
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [phase]);
+
+  // ── Moves ──────────────────────────────────────────────────
+  const pickSquare = useCallback(
+    (sq: number) => {
+      if (!interactive) return;
+      setFocusSq(sq);
+      if (legal.has(sq)) dispatch({ type: 'move', sq, at: game.history.length });
+    },
+    [interactive, legal, game],
+  );
+
+  const undo = useCallback(() => {
+    if (interactive && opponent === 'easy' && !over) dispatch({ type: 'undo' });
+  }, [interactive, opponent, over]);
+
+  const primary = useCallback(() => {
+    if (phase === 'idle') {
+      setPhase('live');
+      setWelcomeBack(false);
+    } else if (over) newGame();
+    else if (phase === 'paused') togglePause();
+    else pickSquare(focusSq);
+  }, [phase, over, newGame, togglePause, pickSquare, focusSq]);
+
+  const api = useRef({ primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, focusSq, undo, fullscreen: false, phase, overlayUp: false });
+  api.current = { primary, togglePause, requestNew, confirmPending, cancelPending, pending, interactive, focusSq, undo, fullscreen: immersive.active, phase, overlayUp: false };
+
+  // The element a pointer press focused (a click on a setup button or a square); a key press or keyboard focus clears it.
+  const focusSource = useRef<{ pressing: boolean; clickFocused: EventTarget | null }>({ pressing: false, clickFocused: null });
+  useEffect(() => {
+    const src = focusSource.current;
+    const onPointerDown = (e: PointerEvent) => {
+      src.pressing = true;
+      // A press on the control that already has focus fires no focusin: it is click-focused from now on.
+      const active = document.activeElement;
+      if (active && active !== document.body && e.target instanceof Node && active.contains(e.target)) src.clickFocused = active;
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      src.clickFocused = src.pressing ? e.target : null;
+      src.pressing = false;
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('focusin', onFocusIn, true);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('focusin', onFocusIn, true);
+    };
+  }, []);
+
+  useEffect(() => {
+    const src = focusSource.current;
+    const onKey = (e: KeyboardEvent) => {
+      src.pressing = false;
+      if (shouldIgnoreKey(e)) return;
+      const a = api.current;
+      if (a.pending) {
+        if (e.key === 'Enter' && keyStaysOnControl(e.target, true, src.clickFocused)) return;
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          releaseFocus(e.target, src.clickFocused);
+          a.confirmPending();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          a.cancelPending();
+        }
+        return;
+      }
+      const dir = ARROWS[e.key];
+      if (dir) {
+        if (!a.interactive) return;
+        e.preventDefault();
+        setFocusSq(moveCursor(a.focusSq, dir));
+        setFocusTick((n) => n + 1);
+        return;
+      }
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (keyStaysOnControl(e.target, a.overlayUp, src.clickFocused)) return;
+        e.preventDefault();
+        releaseFocus(e.target, src.clickFocused);
+        a.primary();
+      } else if (isKey(e, ARCADE_KEYS.pause)) {
+        e.preventDefault();
+        if (e.key === 'Escape' && a.fullscreen && a.phase !== 'live') return;
+        a.togglePause();
+      } else if (isKey(e, ARCADE_KEYS.restart)) {
+        a.requestNew();
+      } else if (e.key === 'u' || e.key === 'U') {
+        a.undo();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // ── View ───────────────────────────────────────────────────
+  const describe = useCallback(
+    (sq: number, disc: Side | null, f: { legal: boolean; last: boolean }) => {
+      const what = [disc ? t(disc === 'dark' ? (dental ? 'cellDarkDental' : 'cellDark') : dental ? 'cellLightDental' : 'cellLight') : t('cellEmpty'), f.legal && t('cellLegal'), f.last && t('cellLast')].filter(Boolean);
+      return t('cellLabel', { r: Math.floor(sq / 8) + 1, c: (sq % 8) + 1, what: what.join(', ') });
+    },
+    [t, dental],
+  );
+
+  const best = Math.max(stats.best, score);
+  const newBest = over && score > 0 && score > stats.bestBeforeRun;
+  const opponentName = t(OPPONENT_KEY[opponent]);
+  const colourName = t(SIDE_KEY[human]).toLowerCase();
+
+  const turnLabel = over ? undefined : ai ? t(humanTurn ? 'turnYou' : 'turnAi') : t(game.toMove === 'dark' ? 'turnDark' : 'turnLight');
+
+  const resultCard = (): { title: string; message: string } | null => {
+    const r = game.result;
+    if (!r) return null;
+    let title: string;
+    if (r.winner === null) title = t('resultDraw');
+    else if (ai) title = r.winner === human ? t('resultWin') : t('resultLoss');
+    else title = t(r.winner === 'dark' ? 'resultDark' : 'resultLight');
+    if (resigned && ai) title = k('finishedEarly');
+    const stuck = game.board.some((c) => c === null) ? ` ${t('reasonStuck')}` : '';
+    const reason = resigned ? t('reasonResigned') : `${t('reasonCount', { dark: num(r.dark), light: num(r.light) })}${stuck}`;
+    const tail = ai ? t(newBest ? 'resultRankedBest' : 'resultRanked', { score: num(score), best: num(best) }) : t('resultUnranked');
+    return { title, message: `${reason} ${tail}` };
+  };
+
+  let overlay: { title: string; message: string; actions: OverlayAction[] } | null = null;
+  if (pending) {
+    overlay = {
+      title: t('confirmTitle'),
+      message: t('confirmBody'),
+      actions: [
+        { label: t('confirmYes'), onClick: confirmPending, primary: true, kbd: 'Enter' },
+        { label: t('confirmNo'), onClick: cancelPending, kbd: 'Esc' },
+      ],
+    };
+  } else if (phase === 'idle') {
+    overlay = {
+      title: gameName(GAME, lang),
+      message: ai ? t('idleBody', { opponent: opponentName, colour: colourName }) : t('idleBodyPvp'),
+      actions: [{ label: k('start'), onClick: primary, primary: true, kbd: 'Space' }],
+    };
+  } else if (over) {
+    const card = resultCard();
+    if (card && showResult && !hideResult) {
+      overlay = {
+        ...card,
+        actions: [
+          { label: t('playAgain'), onClick: newGame, primary: true, kbd: 'Space' },
+          { label: t('viewBoard'), onClick: () => setHideResult(true) },
+        ],
+      };
+    }
+  } else if (phase === 'paused') {
+    overlay = welcomeBack
+      ? {
+          title: k('welcomeBack'),
+          message: t('welcomeBody', { opponent: opponentName, moves: num(moveCount) }),
+          actions: [
+            { label: k('resume'), onClick: togglePause, primary: true, kbd: 'P' },
+            { label: k('newGame'), onClick: newGame },
+          ],
+        }
+      : {
+          title: k('paused'),
+          message: t('pausedBody'),
+          actions: [
+            { label: k('resume'), onClick: togglePause, primary: true, kbd: 'P' },
+            { label: k('newGame'), onClick: requestNew, kbd: 'R' },
+          ],
+        };
+  }
+
+  // The key handler lets the card take Space / Enter from a click-focused control (see keyStaysOnControl).
+  api.current.overlayUp = overlay !== null;
+
+  const keyRows: [string, string][] = [
+    ['← ↑ → ↓', t('keyMove')],
+    ['Space Enter', t('keyPlay')],
+    ['Esc P', t('keyPause')],
+    ['U', t('keyUndo')],
+    ['R', t('keyNew')],
+  ];
+  const note = ai ? t('noteAi', { max: num(MAX_SCORE) }) : t('notePvp');
+  const discCount = (side: Side, n: number) => (
+    <span className={styles.count} data-side={side}>
+      <DiscView side={side} className={styles.countIcon} />
+      {num(n)}
+    </span>
+  );
+
+  return (
+    <div ref={rootRef} className={`arc-game ${styles.game}`} style={{ '--game-color': 'var(--game-reversi)' } as CSSProperties}>
+      {!embedded && (
+        <header className="arc-game__head">
+          <div>
+            <h1 className="arc-game__title">{gameName(GAME, lang)}</h1>
+            <p className="arc-game__sub">{t('subtitle')}</p>
+          </div>
+        </header>
+      )}
+
+      <StatPanel
+        status={status}
+        statusLabel={status === 'running' ? turnLabel : undefined}
+        items={[
+          { label: k('score'), value: num(score) },
+          { label: k('best'), value: num(best), highlight: newBest },
+          {
+            label: t('statDiscs'),
+            value: (
+              <>
+                {discCount('dark', dark)}
+                <span className={styles.sep} aria-hidden="true">
+                  –
+                </span>
+                {discCount('light', light)}
+              </>
+            ),
+          },
+          { label: t('statMoves'), value: num(moveCount) },
+          { label: k('time'), value: formatClock(seconds) },
+        ]}
+      />
+
+      <div className={styles.layout}>
+        <div className={styles.boardCol}>
+          <div className={`arc-game__board arc-board-tap ${styles.boardWrap}`} data-testid="reversi-frame">
+            <Board
+              board={game.board}
+              legal={legal}
+              flipped={flipped}
+              moveKey={moveCount}
+              last={game.lastMove}
+              focusSq={focusSq}
+              focusTick={focusTick}
+              interactive={interactive}
+              label={t('boardLabel')}
+              describe={describe}
+              onPick={pickSquare}
+            />
+            {overlay && <GameOverlay {...overlay} />}
+          </div>
+          <p className={styles.notice} role="status" aria-live="polite" data-testid="reversi-pass">
+            {banner ? t('passBanner', { side: t(SIDE_KEY[banner.side]) }) : ''}
+          </p>
+        </div>
+
+        <aside className={styles.side}>
+          <section className="arc-panel">
+            <h2 className="arc-panel__title">{t('panelGame')}</h2>
+            <div className={styles.buttons}>
+              <button
+                type="button"
+                className="arc-btn arc-btn--primary"
+                onClick={phase === 'live' || phase === 'paused' ? (over ? newGame : togglePause) : primary}
+                disabled={pending !== null}
+              >
+                {over ? t('playAgain') : phase === 'live' ? k('pause') : phase === 'paused' ? k('resume') : k('start')}
+              </button>
+              <button type="button" className="arc-btn" onClick={requestNew} disabled={phase === 'idle' || pending !== null}>
+                {k('newGame')}
+              </button>
+            </div>
+            <div className={styles.tools}>
+              <RulesButton sections={rulesSections} gameId={GAME} onOpenChange={onRulesOpen} hotkey={false} />
+              {opponent === 'easy' && (
+                <button type="button" className="arc-btn" onClick={undo} disabled={!interactive || play.past.length === 0}>
+                  {t('undo')}
+                </button>
+              )}
+              <FinishButton score={score} visible={inProgress} onFinish={finishEarly} onOpenChange={setFinishOpen} />
+              <FullscreenButton immersive={immersive} />
+            </div>
+            <div className={styles.save}>
+              <SaveBadge savedAt={phase !== 'idle' && !over ? savedAt : null} onDiscard={discardSave} />
+            </div>
+          </section>
+
+          <section className="arc-panel">
+            <h2 className="arc-panel__title">{t('panelSetup')}</h2>
+            <Setup opponent={opponent} human={human} onChange={changeSetup} />
+            <p className={styles.note}>{note}</p>
+            {dental && <p className={styles.note}>{t('noteDental')}</p>}
+          </section>
+
+          <section className="arc-panel">
+            <h2 className="arc-panel__title">{t('panelSettings')}</h2>
+            <div className={styles.settings}>
+              <DentalToggle />
+            </div>
+          </section>
+
+          <section className="arc-panel">
+            <h2 className="arc-panel__title">{t('panelKeys')}</h2>
+            <KeyHelp rows={keyRows} />
+            <TouchHelp rows={[[t('touchTap'), t('touchTapAction')]]} />
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+export default ReversiGame;

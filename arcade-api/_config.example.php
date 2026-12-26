@@ -55,6 +55,9 @@ return [
         'dama'        => 1500,  // hard International (10×10) win without losing a piece: 500 × 2 × 1.5
         'sudoku'      => 4000,  // Expert solved on par (40 min) without mistakes or hints
         'nonogram'    => 3000,  // 20×20 picture solved on par (15 min) without mistakes or hints
+        'reversi'     => 1500,  // hard 64–0 win: the arcade cap
+        'mahjong'     => 3000,  // game-wide cap of the Mahjong score (cleared board, pairs minus penalties)
+        'wordguess'   => 5000,  // run-wide cap of the Word guess score (streak-scored words, 120 per first-try word, ×3 at the streak)
         // Duel games score one round with duelRoundScore(): max 2 × 500.
         'gomoku'    => 1000,
         'tictactoe' => 1000,

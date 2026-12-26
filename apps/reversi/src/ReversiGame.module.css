@@ -1,0 +1,232 @@
+.game {
+  max-width: 960px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: auto minmax(240px, 290px);
+  gap: 18px;
+  align-items: start;
+  justify-content: center;
+}
+
+.boardCol {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  min-width: 0;
+}
+
+.boardWrap {
+  position: relative;
+  width: min(100%, 600px);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.buttons,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.buttons > * {
+  flex: 1;
+}
+
+.tools {
+  margin-top: 8px;
+}
+
+.settings {
+  display: grid;
+  gap: 8px;
+}
+
+.save {
+  margin-top: 10px;
+  min-height: 16px;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+/* The pass banner is text; it keeps its line so the board does not jump. */
+.notice {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ── Stat panel disc counts ────────────────────────────────── */
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.countIcon {
+  width: 0.95em;
+  height: 0.95em;
+  flex: none;
+}
+
+.sep {
+  margin: 0 1px;
+}
+
+/* The five tiles share one row on a phone: keep the counts inside their tile. */
+@media (max-width: 480px) {
+  .count {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ── Board ─────────────────────────────────────────────────── */
+.board {
+  --felt: #2f7d5b;
+  --line: #1d5a40;
+  --mark: #ffd23f;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  gap: 1px;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 1px;
+  border: 3px solid var(--line);
+  border-radius: 6px;
+  background: var(--line);
+  box-sizing: border-box;
+}
+
+/* Dental mode: a clinic-blue board; the discs change shape too (teeth), so this is only a skin. */
+.board[data-dental='true'] {
+  --felt: #3d8a96;
+  --line: #2a6470;
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--felt);
+  cursor: default;
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell[data-legal] {
+  cursor: pointer;
+}
+
+.cell:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: -3px;
+  z-index: 2;
+}
+
+.disc {
+  display: block;
+  width: 84%;
+  height: 84%;
+}
+
+.disc :global(.reversi-disc) {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+
+/* A flipped disc turns over in 250 ms; with reduced motion it just changes. */
+.cell[data-flip] .disc {
+  animation: flip 250ms ease-out;
+}
+
+@keyframes flip {
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell[data-flip] .disc {
+    animation: none;
+  }
+}
+
+/* A legal move: a dot with a dark rim. */
+.dot {
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: var(--mark);
+  border: 2px solid #1b1410;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* The last move: corner brackets. */
+.brackets {
+  --b: var(--mark);
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(var(--b), var(--b)) top left / 32% 3px no-repeat,
+    linear-gradient(var(--b), var(--b)) top left / 3px 32% no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / 32% 3px no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / 3px 32% no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / 32% 3px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / 3px 32% no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / 32% 3px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / 3px 32% no-repeat;
+}
+
+@media (max-width: 880px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .boardWrap {
+    width: 100%;
+  }
+}
+
+/* ── Landing-page demo ──────────────────────────────────────── */
+/* The portal card is 16 : 10: the demo is a size container, and the square board follows its height. */
+.demo {
+  container-type: size;
+}
+
+.demoBoard {
+  width: min(88cqh, 92cqw);
+  height: auto;
+  min-width: 0;
+}

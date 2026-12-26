@@ -272,6 +272,37 @@ export const IconNonogram = ({ size = 18, color = 'currentColor' }: IconProps) =
   </svg>
 );
 
+export const IconReversi = ({ size = 18, color = 'currentColor' }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.4">
+    {/* Two discs side by side: a filled one and an open one with a ring inside it. */}
+    <circle cx="8" cy="12" r="5" fill={color} fillOpacity="0.8" />
+    <circle cx="16.5" cy="12" r="5" />
+    <circle cx="16.5" cy="12" r="2.2" />
+  </svg>
+);
+
+export const IconMahjong = ({ size = 18, color = 'currentColor' }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.4" strokeLinejoin="round">
+    {/* Stacked tiles; the top one carries a numeral (three bars over a dot row). */}
+    <rect x="3" y="7" width="12" height="14" rx="1.8" opacity="0.5" />
+    <rect x="6" y="4" width="12" height="14" rx="1.8" fill="var(--bg-1, #11152d)" />
+    <path d="M9 8.5h6M9 11h6M9 13.5h6" strokeLinecap="round" />
+    <path d="M18 18v1.2a1.8 1.8 0 0 1-1.8 1.8H9" opacity="0.5" strokeLinecap="round" />
+  </svg>
+);
+
+export const IconWordguess = ({ size = 18, color = 'currentColor' }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.3" strokeLinejoin="round">
+    {/* Five letter tiles in a row; the last carries a tick. */}
+    <rect x="1.8" y="9" width="3.6" height="6" rx="0.8" />
+    <rect x="6.2" y="9" width="3.6" height="6" rx="0.8" fill={color} fillOpacity="0.55" />
+    <rect x="10.6" y="9" width="3.6" height="6" rx="0.8" />
+    <rect x="15" y="9" width="3.6" height="6" rx="0.8" fill={color} fillOpacity="0.55" />
+    <rect x="19.4" y="9" width="2.9" height="6" rx="0.8" strokeDasharray="1.6 1.2" />
+    <path d="M5 18.5l2 2 4-4" strokeLinecap="round" />
+  </svg>
+);
+
 export const IconMenu = ({ size = 20 }: IconProps) => (
   <svg width={size} height={size} viewBox="0 0 24 24" {...stroke}>
     <path d="M4 7h16M4 12h16M4 17h16" />

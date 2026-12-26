@@ -1,0 +1,319 @@
+.game {
+  max-width: 960px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(240px, 290px);
+  gap: 18px;
+  align-items: start;
+  justify-content: center;
+}
+
+.boardCol {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  min-width: 0;
+}
+
+.boardWrap {
+  position: relative;
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 8px 0 10px;
+  box-sizing: border-box;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.buttons,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.buttons > * {
+  flex: 1;
+}
+
+.tools {
+  margin-top: 8px;
+}
+
+.settings {
+  display: grid;
+  gap: 8px;
+}
+
+.save {
+  margin-top: 10px;
+  min-height: 16px;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+/* The refusal message keeps its line so the grid does not jump. */
+.notice {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+}
+
+/* ── Grid ──────────────────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-rows: repeat(6, auto);
+  gap: 5px;
+  width: min(100%, 320px);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--panel-border);
+  border-radius: 6px;
+  background: var(--panel-bg-soft);
+  color: var(--text-strong);
+  font-size: clamp(18px, 7.5vw, 28px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.tile[data-len='2'] {
+  font-size: clamp(15px, 6vw, 23px);
+}
+
+.tile[data-len='3'] {
+  font-size: clamp(12px, 4.6vw, 18px);
+  letter-spacing: 0;
+}
+
+.tile[data-filled]:not([data-mark]) {
+  border-color: var(--text-dim);
+}
+
+/* right place: filled tile (✓ in the corner) */
+.tile[data-mark='right'],
+.key[data-mark='right'] {
+  background: var(--game-color);
+  border-color: var(--game-color);
+  color: #fff;
+}
+
+/* in the word elsewhere: outlined tile, no fill (• in the corner) */
+.tile[data-mark='elsewhere'],
+.key[data-mark='elsewhere'] {
+  background: transparent;
+  border: 3px solid var(--game-color);
+  color: var(--text-strong);
+}
+
+/* not in the word: dimmed tile (✕ in the corner) */
+.tile[data-mark='absent'],
+.key[data-mark='absent'] {
+  background: var(--panel-bg-soft);
+  border-style: dashed;
+  color: var(--text-dim);
+  opacity: 0.6;
+}
+
+.mark {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.row[data-shake='true'] {
+  animation: shake 360ms ease-in-out;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row[data-shake='true'] {
+    animation: none;
+  }
+}
+
+/* ── Keyboard ──────────────────────────────────────────────── */
+.keyboard {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.keyRow {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.key {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 30px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--panel-border);
+  border-radius: 6px;
+  background: var(--panel-bg);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key[data-len='2'] {
+  font-size: 12.5px;
+}
+
+.key[data-len='3'] {
+  font-size: 11px;
+  letter-spacing: -0.02em;
+}
+
+.key:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 1px;
+}
+
+.key .mark {
+  top: 1px;
+  right: 2px;
+  font-size: 9px;
+}
+
+.keyWide {
+  flex: 1.5 1 0;
+  min-width: 44px;
+  font-size: 17px;
+}
+
+@media (max-width: 880px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Dental skin ───────────────────────────────────────────── */
+/* A clinic-blue palette: the marks keep their symbols and their fill / outline / dash patterns, so this is only a skin. */
+.boardWrap[data-dental='true'],
+.diagram[data-dental='true'] {
+  --game-color: #1b7488;
+}
+
+.frame {
+  width: min(100%, 320px);
+  box-sizing: border-box;
+}
+
+.frame[data-dental='true'] {
+  width: min(100%, 352px);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 8px 12px 10px;
+  border: 3px solid #1b7488;
+  border-radius: 18px;
+  background: rgba(120, 190, 205, 0.14);
+}
+
+.frame > .grid {
+  width: 100%;
+}
+
+.teeth {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  height: 26px;
+}
+
+.teeth > svg {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 26px;
+}
+
+.teeth[data-place='bottom'] {
+  transform: scaleY(-1);
+}
+
+.frame[data-dental='true'] .tile {
+  border-radius: 10px;
+}
+
+.diagram {
+  --game-color: var(--game-wordguess);
+}
+
+/* ── Landing-page demo ──────────────────────────────────────── */
+/* The portal card is 16 : 10: the demo is a size container and the grid follows its height. */
+.demo {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.demoFrame {
+  width: min(66cqh, 92cqw);
+}
+
+.demoFrame .frame,
+.demoFrame .frame[data-dental='true'] {
+  width: 100%;
+}
+
+.demoFrame .frame[data-dental='true'] {
+  width: min(100%, 78cqh);
+}

@@ -18,6 +18,9 @@ import { SnapszerDemo, SnapszerGame } from '@arcade/snapszer';
 import { DamaDemo, DamaGame } from '@arcade/dama';
 import { SudokuDemo, SudokuGame } from '@arcade/sudoku';
 import { NonogramDemo, NonogramGame } from '@arcade/nonogram';
+import { ReversiDemo, ReversiGame } from '@arcade/reversi';
+import { MahjongDemo, MahjongGame } from '@arcade/mahjong';
+import { WordGuessDemo, WordGuessGame } from '@arcade/wordguess';
 
 export type GameModule = {
   Game: ComponentType<ArcadeGameProps>;
@@ -44,4 +47,7 @@ export const GAME_MODULES: Record<ArcadeGameId, GameModule> = {
   dama: { Game: DamaGame, Demo: DamaDemo },
   sudoku: { Game: SudokuGame, Demo: SudokuDemo },
   nonogram: { Game: NonogramGame, Demo: NonogramDemo },
+  reversi: { Game: ReversiGame, Demo: ReversiDemo },
+  mahjong: { Game: MahjongGame, Demo: MahjongDemo },
+  wordguess: { Game: WordGuessGame, Demo: WordGuessDemo },
 };

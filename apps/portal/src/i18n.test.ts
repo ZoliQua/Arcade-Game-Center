@@ -26,6 +26,9 @@ describe('portal messages', () => {
     expect(tagLabel('Logic', 'en')).toBe('Logic');
     expect(tagLabel('Logic', 'hu')).toBe('Gondolkodós');
     expect(tagLabel('Logic', 'de')).toBe('Logik');
+    expect(tagLabel('Word', 'en')).toBe('Word');
+    expect(tagLabel('Word', 'hu')).toBe('Szójáték');
+    expect(tagLabel('Word', 'de')).toBe('Wortspiel');
     expect(tagLabel('Racing', 'hu')).toBe('Racing');
   });
 });

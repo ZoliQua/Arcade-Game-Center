@@ -182,6 +182,32 @@ const GAMES = {
     },
   },
   nonogram: { act: (p) => tapChanges(cell(p, '1. sor, 3. oszlop'), 'üres', 'cell not filled'), what: 'tap cell' },
+  reversi: {
+    what: 'tap a legal square',
+    act: async (p) => {
+      // The player (dark) moves first; the first square marked as a legal move gets a disc.
+      const legal = p.locator('[aria-label*="szabályos lépés"]').first();
+      await legal.waitFor({ state: 'visible', timeout: 5000 });
+      const prefix = (await label(legal)).split(', ').slice(0, 2).join(', ');
+      await tapChanges(cell(p, prefix), 'üres', 'disc not placed');
+    },
+  },
+  mahjong: {
+    what: 'tap a free tile',
+    act: async (p) => {
+      const free = p.locator('[aria-label$=", szabad"]').first();
+      await free.waitFor({ state: 'visible', timeout: 5000 });
+      await free.tap();
+      await until(() => p.locator('[aria-label*="kijelölve"]').count(), 'tile not selected', 5000);
+    },
+  },
+  wordguess: {
+    what: 'tap a letter key',
+    act: async (p) => {
+      await p.getByRole('group', { name: 'Képernyő-billentyűzet' }).getByRole('button', { name: 'A', exact: true }).tap();
+      await until(async () => !(await label(cell(p, '1. sor, 1. betű')))?.endsWith('üres'), 'letter not typed', 5000);
+    },
+  },
 };
 
 async function smoke(browser, base, id, shots) {
@@ -270,7 +296,7 @@ const args = process.argv.slice(2);
 const shots = args.find((a) => a.startsWith('--shots='))?.slice('--shots='.length);
 const wanted = args.filter((a) => !a.startsWith('--'));
 // Registry order (a plain object would list the numeric key '2048' first).
-const ORDER = ['tetris', 'snake', '2048', 'pacman', 'gomoku', 'tictactoe', 'breakout', 'invaders', 'connect4', 'nutsort', 'holdem', 'minesweeper', 'solitaire', 'ulti', 'snapszer', 'dama', 'sudoku', 'nonogram'];
+const ORDER = ['tetris', 'snake', '2048', 'pacman', 'gomoku', 'tictactoe', 'breakout', 'invaders', 'connect4', 'nutsort', 'holdem', 'minesweeper', 'solitaire', 'ulti', 'snapszer', 'dama', 'sudoku', 'nonogram', 'reversi', 'mahjong', 'wordguess'];
 const ids = wanted.length ? wanted : ORDER;
 for (const id of ids) {
   if (!(id in GAMES)) {
