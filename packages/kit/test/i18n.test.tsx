@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { act, fireEvent, render, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { applyLang, LANG_EVENT, LANG_KEY, LANGS, readLang, type Messages } from '../src/i18n';
+import { applyLang, KIT_MESSAGES, LANG_EVENT, LANG_KEY, LANGS, readLang, type Messages } from '../src/i18n';
 import { useLang, useMessages } from '../src/hooks';
 import { applyDental } from '../src/dental';
 import { formatNumber } from '../src/format';
@@ -260,5 +260,31 @@ describe('dental icons', () => {
     expect(markup.size).toBe(icons.length);
     const { container } = render(<Tooth />);
     expect(container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('phone stat strip labels', () => {
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/arcade.css'), 'utf8');
+  const phone = css.slice(css.indexOf('@media (max-width: 640px)'));
+  const rule = (sel: string) => {
+    const at = phone.indexOf(`${sel} {`);
+    return phone.slice(at, phone.indexOf('}', at));
+  };
+
+  it('keeps the shared stat labels short enough for a 375 px strip', () => {
+    expect(KIT_MESSAGES.de.best).toBe('Rekord');
+    for (const l of LANGS) {
+      for (const key of ['score', 'best', 'time', 'plays', 'level', 'moves'] as const) {
+        expect(KIT_MESSAGES[l][key].length, `${l}.${key}`).toBeLessThanOrEqual(8);
+      }
+    }
+  });
+
+  it('lets a long label wrap and widen its column instead of clipping it', () => {
+    expect(rule('.arc-stats__grid')).toContain('grid-auto-columns: minmax(min-content, 1fr)');
+    const dt = rule('.arc-stat dt');
+    expect(dt).toContain('white-space: normal');
+    expect(dt).not.toContain('text-overflow');
+    expect(rule('.arc-stat dd')).toContain('width: 0');
   });
 });
