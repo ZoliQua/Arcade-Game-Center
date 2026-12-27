@@ -81,6 +81,11 @@ const en = {
   rulesDentalText: 'In dental mode the secret words are dental words, the grid has a tooth frame and the palette turns clinic-blue. The marks keep their symbols; the rules and the scoring stay the same.',
   rulesMobileTap: 'Tap the on-screen keys to type a letter; Delete erases and Enter submits.',
   rulesMobileFs: 'Full screen button: the game fills the whole screen.',
+  rulesListsTitle: 'Word lists',
+  rulesListsScowl: 'Guesses are checked against these word lists. English: SCOWL, © 2000–2018 Kevin Atkinson; permission to use, copy, modify and distribute is granted provided this copyright notice and its permission notice appear in all copies, and the lists are provided “as is” without warranty.',
+  rulesListsIspell: 'Hungarian: Magyar Ispell 1.9 by László Németh and Ferenc Godó, under the Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/). Source form:',
+  rulesListsWortliste: 'German: Trennmuster wortliste, MIT licence, © 2013–2024 Stephan Hennig, Werner Lemberg, Guenter Milde, Sander van Geloven, Georg Pfeiffer, Gisbert W. Selke, Tobias Wendorf and Keno Wehr.',
+  rulesListsOwn: 'The answer lists and the dental lists are this project’s own work (MIT).',
 } as const;
 
 export type WordGuessMessageKey = keyof typeof en;
@@ -165,6 +170,11 @@ const hu: Record<WordGuessMessageKey, string> = {
   rulesDentalText: 'Fogas módban a rejtett szavak fogászati szavak, a rácson fogkeret van, a színek klinikakékre váltanak. A jelek megtartják a szimbólumukat; a szabályok és a pontozás nem változnak.',
   rulesMobileTap: 'Koppints a képernyő-billentyűkre egy betű beírásához; a Törlés töröl, az Enter beküld.',
   rulesMobileFs: 'Teljes képernyő gomb: a játék kitölti az egész képernyőt.',
+  rulesListsTitle: 'Szólisták',
+  rulesListsScowl: 'A tippeket ezekhez a szólistákhoz hasonlítjuk. Angol: SCOWL, © 2000–2018 Kevin Atkinson; a használat, másolás, módosítás és terjesztés engedélyezett, ha ez a szerzői jogi közlemény és az engedély szövege minden példányon szerepel; a listák „ahogy vannak”, garancia nélkül érkeznek.',
+  rulesListsIspell: 'Magyar: Magyar Ispell 1.9, készítette Németh László és Godó Ferenc, Mozilla Public License 2.0 alatt (https://mozilla.org/MPL/2.0/). Forrásforma:',
+  rulesListsWortliste: 'Német: Trennmuster wortliste, MIT licenc, © 2013–2024 Stephan Hennig, Werner Lemberg, Guenter Milde, Sander van Geloven, Georg Pfeiffer, Gisbert W. Selke, Tobias Wendorf és Keno Wehr.',
+  rulesListsOwn: 'A megoldás- és a fogászati szólisták e projekt saját munkái (MIT).',
 };
 
 const de: Record<WordGuessMessageKey, string> = {
@@ -246,6 +256,11 @@ const de: Record<WordGuessMessageKey, string> = {
   rulesDentalText: 'Im Zahnmodus sind die gesuchten Wörter Zahnwörter, das Ratefeld hat einen Zahnrahmen und die Farben werden klinikblau. Die Zeichen behalten ihre Symbole; Regeln und Wertung bleiben gleich.',
   rulesMobileTap: 'Tippe auf die Bildschirmtasten, um einen Buchstaben zu schreiben; Löschen entfernt, Enter gibt ab.',
   rulesMobileFs: 'Vollbild-Taste: Das Spiel füllt den ganzen Bildschirm.',
+  rulesListsTitle: 'Wortlisten',
+  rulesListsScowl: 'Die Tipps werden gegen diese Wortlisten geprüft. Englisch: SCOWL, © 2000–2018 Kevin Atkinson; Nutzung, Kopie, Änderung und Weitergabe sind erlaubt, wenn dieser Urheberrechtsvermerk und der Erlaubnistext in allen Kopien erscheinen; die Listen werden „wie besehen“ ohne Gewährleistung bereitgestellt.',
+  rulesListsIspell: 'Ungarisch: Magyar Ispell 1.9 von László Németh und Ferenc Godó unter der Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/). Quellform:',
+  rulesListsWortliste: 'Deutsch: Trennmuster wortliste, MIT-Lizenz, © 2013–2024 Stephan Hennig, Werner Lemberg, Guenter Milde, Sander van Geloven, Georg Pfeiffer, Gisbert W. Selke, Tobias Wendorf und Keno Wehr.',
+  rulesListsOwn: 'Die Antwort- und die Zahnmedizin-Listen sind eigene Arbeiten dieses Projekts (MIT).',
 };
 
 export const MESSAGES: Messages<WordGuessMessageKey> = { en: source, hu, de };

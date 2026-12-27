@@ -10,6 +10,9 @@ import styles from './WordGuessGame.module.css';
 /** The streak at which the multiplier reaches its ×3 ceiling. */
 const TOP_STREAK = 21;
 
+/** Source form of the MPL-2.0 Hungarian list. */
+const WORDS_SOURCE = 'https://github.com/ZoliQua/Word-Guess-Game/tree/main/src/words';
+
 /** A row of five tiles: the guess with its three marks, each with its symbol (never colour alone). */
 export function GuessDiagram() {
   const m = useMessages(MESSAGES);
@@ -79,6 +82,18 @@ export function useRulesSections(): RulesSection[] {
             <li>{m('rulesRun')}</li>
           </ul>
           {lang === 'hu' && <p data-testid="wordguess-rules-digraph">{m('rulesDigraph')}</p>}
+          <h4 data-testid="wordguess-rules-lists">{m('rulesListsTitle')}</h4>
+          <ul>
+            <li>{m('rulesListsScowl')}</li>
+            <li>
+              {m('rulesListsIspell')}{' '}
+              <a href={WORDS_SOURCE} target="_blank" rel="noopener noreferrer">
+                {WORDS_SOURCE}
+              </a>
+            </li>
+            <li>{m('rulesListsWortliste')}</li>
+            <li>{m('rulesListsOwn')}</li>
+          </ul>
         </>
       ),
     },

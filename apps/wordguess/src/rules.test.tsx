@@ -95,6 +95,25 @@ describe('Word guess rules dialog', () => {
     }
   });
 
+  it('credits the word-list sources and licences in every language', async () => {
+    for (const lang of ['hu', 'en', 'de'] as const) {
+      applyLang(lang, { silent: true });
+      const view = await renderGame();
+      act(() => void fireEvent.click(screen.getByRole('button', { name: lang === 'hu' ? /Szabályok/ : lang === 'en' ? /Rules/ : /Regeln/ })));
+      const d = screen.getByRole('dialog', { name: /szabályok|rules|regeln/i });
+      expect(within(d).getByTestId('wordguess-rules-lists').textContent).toBe({ hu: 'Szólisták', en: 'Word lists', de: 'Wortlisten' }[lang]);
+      const text = d.textContent ?? '';
+      expect(text).toContain('SCOWL');
+      expect(text).toContain('Kevin Atkinson');
+      expect(text).toContain('Magyar Ispell 1.9');
+      expect(text).toContain('MPL');
+      expect(text).toContain('Trennmuster wortliste');
+      expect(text).toContain('MIT');
+      expect(within(d).getByRole('link', { name: /tree\/main\/src\/words/ }).getAttribute('href')).toBe('https://github.com/ZoliQua/Word-Guess-Game/tree/main/src/words');
+      view.unmount();
+    }
+  });
+
   it('prints every scoring number from the real scoring helper', async () => {
     await renderGame();
     openRules();

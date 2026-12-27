@@ -11,7 +11,7 @@ versioning: [SemVer](https://semver.org/).
   [Mahjong-Solitaire-Game](https://github.com/ZoliQua/Mahjong-Solitaire-Game),
   [Word-Guess-Game](https://github.com/ZoliQua/Word-Guess-Game)) mirrored into `apps/reversi`, `apps/mahjong` and
   `apps/wordguess`:
-  - Reversi („Reversi”, „Reversi”): an 8×8 board, a pass when a side has no legal move, the game ends the moment neither side
+  - Reversi: an 8×8 board, a pass when a side has no legal move, the game ends the moment neither side
     can move, three α-β AI levels with an endgame solver on hard or a friend on the same device; undo on easy.
   - Mahjong solitaire („Mahjong pasziánsz”, „Mahjong-Solitär”): 144 tiles in five layouts, every deal solvable, hints, undo and
     a shuffle that never leaves a dead board; a best score per layout.
