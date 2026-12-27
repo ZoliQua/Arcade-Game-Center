@@ -37,8 +37,12 @@ shuffles; Word guess: the run-wide score cap; a first-try word is worth 120, ×3
 'wordguess'   => 5000,
 ```
 
+The live server still runs v3.2.0 (v3.3.x and v3.4.0 were never deployed), so add the three v3.3 lines below
+(`dama`, `sudoku`, `nonogram`) in the same step: six new `max_score` entries in all.
+
 Upload the whole `apps/portal/dist/` (`--delete` replaces the old bundle); the ready-made bundle is
-`arcade-deploy/arcade-v3.4.0/` (also `arcade-v3.4.0.zip`, notes in `arcade-v3.4.0-config-notes.txt`). Before uploading, run
+`arcade-deploy/arcade-v3.4.1/` (also `arcade-v3.4.1.zip`, notes with all six `max_score` lines in
+`arcade-v3.4.1-config-notes.txt`). Before uploading, run
 the headless iPhone smoke run over the build:
 
 ```bash

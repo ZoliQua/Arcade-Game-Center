@@ -179,6 +179,29 @@ describe('overlay shortcuts after a mouse click', () => {
     expect(picture(container)).toBe('house');
   });
 
+  // Enter on a keyboard-focused picture opens "Start another picture?"; the next Enter confirms it, although
+  // the (now disabled) picture button still has focus.
+  it('Enter confirms the card opened with the keyboard from a picture', () => {
+    const { container } = start();
+    act(() => tap(cell(container, 12)));
+    const house = button(/^House/);
+    // Tab reaches the picture: a key press, then the focus.
+    act(() => {
+      fireEvent.keyDown(document.body, { key: 'Tab' });
+      house.focus();
+    });
+    // The browser turns Enter on a focused button into a click.
+    act(() => {
+      fireEvent.keyDown(house, { key: 'Enter' });
+      fireEvent.click(house);
+    });
+    expect(screen.getByRole('dialog', { name: 'Start another picture?' })).toBeTruthy();
+    expect((house as HTMLButtonElement).disabled).toBe(true);
+    keyOn(house, 'Enter');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(picture(container)).toBe('house');
+  });
+
   it('a button inside the card keeps its own key', () => {
     const { container } = start();
     act(() => tap(cell(container, 12)));

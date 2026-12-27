@@ -162,7 +162,6 @@ aroma
 arose
 array
 arrow
-arses
 arson
 artsy
 ascot
@@ -358,7 +357,6 @@ birch
 birds
 birth
 bison
-bitch
 bites
 blabs
 black
@@ -421,13 +419,11 @@ bolts
 bombs
 bonds
 boned
-boner
 bones
 bongo
 bongs
 bonny
 bonus
-boobs
 booby
 booed
 books
@@ -661,7 +657,6 @@ chill
 chime
 chimp
 china
-chink
 chino
 chins
 chips
@@ -721,7 +716,6 @@ clime
 cling
 clink
 clips
-clits
 cloak
 clock
 clods
@@ -750,7 +744,6 @@ coast
 coats
 cobra
 cocci
-cocks
 cocky
 cocoa
 codas
@@ -787,7 +780,6 @@ conks
 cooed
 cooks
 cools
-coons
 coops
 coots
 coped
@@ -889,7 +881,6 @@ cuing
 culls
 cults
 cumin
-cunts
 cupid
 curbs
 curds
@@ -989,7 +980,6 @@ diary
 diced
 dices
 dicey
-dicks
 dicta
 diets
 digit
@@ -1145,8 +1135,6 @@ dwell
 dwelt
 dyers
 dying
-dyked
-dykes
 eager
 eagle
 earls
@@ -1257,7 +1245,6 @@ facet
 facts
 faded
 fades
-fagot
 fails
 faint
 fairs
@@ -1488,7 +1475,6 @@ froze
 fruit
 frump
 fryer
-fucks
 fudge
 fuels
 fugue
@@ -1631,7 +1617,6 @@ goody
 gooey
 goofs
 goofy
-gooks
 goons
 goose
 gored
@@ -1682,7 +1667,6 @@ grits
 groan
 groin
 groom
-grope
 gross
 group
 grout
@@ -1723,7 +1707,6 @@ gutsy
 guyed
 gybed
 gybes
-gypsy
 gyros
 habit
 hacks
@@ -1863,7 +1846,6 @@ hoped
 hopes
 horde
 horns
-horny
 horse
 hosed
 hoses
@@ -1902,7 +1884,6 @@ hutch
 hydra
 hyena
 hying
-hymen
 hymns
 hyped
 hyper
@@ -2071,7 +2052,6 @@ krone
 kudos
 kudzu
 label
-labia
 labor
 laced
 laces
@@ -2273,7 +2253,6 @@ lusty
 lutes
 lying
 lymph
-lynch
 lyres
 lyric
 macaw
@@ -2550,7 +2529,6 @@ niche
 nicks
 niece
 nifty
-nigga
 night
 nimbi
 nines
@@ -2587,7 +2565,6 @@ novas
 novel
 noway
 nuder
-nudes
 nudge
 nuked
 nukes
@@ -2757,7 +2734,6 @@ pelts
 penal
 pence
 pends
-penis
 penny
 peons
 peony
@@ -2798,7 +2774,6 @@ piled
 piles
 pills
 pilot
-pimps
 pinch
 pined
 pines
@@ -2879,7 +2854,6 @@ poppy
 porch
 pored
 pores
-porno
 ports
 posed
 poser
@@ -2903,7 +2877,6 @@ preps
 press
 preys
 price
-prick
 pride
 pried
 pries
@@ -2937,7 +2910,6 @@ prune
 psalm
 pshaw
 psych
-pubic
 pucks
 pudgy
 puffs
@@ -2964,7 +2936,6 @@ purls
 purrs
 purse
 pushy
-pussy
 putts
 putty
 pwned
@@ -2984,7 +2955,6 @@ quash
 quasi
 quays
 queen
-queer
 quell
 query
 quest
@@ -3033,8 +3003,6 @@ range
 rangy
 ranks
 rants
-raped
-rapes
 rapid
 rared
 rarer
@@ -3323,7 +3291,6 @@ seers
 segue
 seize
 sells
-semen
 semis
 sends
 senna
@@ -3342,14 +3309,12 @@ seven
 sever
 sewed
 sewer
-sexed
 sexes
 shack
 shade
 shads
 shady
 shaft
-shags
 shahs
 shake
 shaky
@@ -3388,7 +3353,6 @@ shire
 shirk
 shirr
 shirt
-shits
 shoal
 shock
 shoes
@@ -3476,7 +3440,6 @@ skull
 skunk
 slabs
 slack
-slags
 slain
 slake
 slams
@@ -3525,7 +3488,6 @@ slunk
 slurp
 slurs
 slush
-sluts
 slyer
 slyly
 smack
@@ -3634,7 +3596,6 @@ spell
 spelt
 spend
 spent
-sperm
 spews
 spice
 spicy
@@ -3671,14 +3632,12 @@ spree
 sprig
 spuds
 spume
-spunk
 spurn
 spurs
 spurt
 squab
 squad
 squat
-squaw
 squid
 stabs
 stack
@@ -4094,7 +4053,6 @@ tuner
 tunes
 tunic
 tunny
-turds
 turfs
 turns
 tusks
@@ -4250,7 +4208,6 @@ votes
 vouch
 vowed
 vowel
-vulva
 vying
 wacko
 wacks
@@ -4355,7 +4312,6 @@ whits
 whizz
 whole
 whoop
-whore
 whorl
 whose
 wicks

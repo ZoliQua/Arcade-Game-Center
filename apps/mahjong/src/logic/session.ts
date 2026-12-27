@@ -57,8 +57,9 @@ function isSavedPlay(v: unknown): v is SavedPlay {
   if (!Array.isArray(v.tiles) || !Array.isArray(v.removed)) return false;
   const size = layoutById(v.layoutId as LayoutId).slots.length;
   if (v.tiles.length !== size || !v.tiles.every(isTile)) return false;
+  // Ids are the tile's index: the UI looks tiles up as tiles[id].
+  if (!(v.tiles as Tile[]).every((t, i) => t.id === i)) return false;
   const ids = new Set((v.tiles as Tile[]).map((t) => t.id));
-  if (ids.size !== size) return false;
   const gone = new Set<unknown>(v.removed);
   // Pairs only: an even number of distinct ids that exist on the board, with one pair counted per two.
   if (gone.size !== v.removed.length || v.removed.length % 2 !== 0 || v.pairs !== v.removed.length / 2) return false;

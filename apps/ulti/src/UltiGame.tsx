@@ -329,8 +329,8 @@ export function UltiGame(props: ArcadeGameProps = {}) {
         return;
       }
       if (e.key === 'Enter') {
-        // A focused button answers Enter itself.
-        if ((e.target as HTMLElement | null)?.closest?.('button, a, [role="button"]')) return;
+        // A focused button answers Enter itself (a disabled one answers nothing).
+        if ((e.target as HTMLElement | null)?.closest?.('button:not(:disabled), a, [role="button"]')) return;
         e.preventDefault();
         if (s.confirmNew) s.toSetup();
         else if (s.status === 'idle') s.start();
@@ -583,7 +583,7 @@ export function UltiGame(props: ArcadeGameProps = {}) {
               <button type="button" className="arc-btn arc-btn--primary" onClick={status === 'idle' ? start : togglePause} disabled={finished}>
                 {status === 'running' ? k('pause') : status === 'paused' ? k('resume') : k('start')}
               </button>
-              <button type="button" className="arc-btn" onClick={requestNew} disabled={status === 'idle'}>
+              <button type="button" className="arc-btn" onClick={requestNew} disabled={status === 'idle' || confirmNew}>
                 {tr('newSession')}
               </button>
             </div>

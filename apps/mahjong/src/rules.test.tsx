@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyDental, applyLang, formatNumber } from './arcade';
 import { slotIsFree } from './logic/board';
-import { CLEAR_POINTS_PER_TILE, COSTS, MAX_SCORE, PAIR_POINTS, TIME_POINTS_PER_TILE } from './logic/scoring';
+import { BEST_POSSIBLE, CLEAR_POINTS_PER_TILE, COSTS, PAIR_POINTS, PERFECT_POINTS_PER_TILE, TIME_POINTS_PER_TILE } from './logic/scoring';
 import { MahjongGame } from './MahjongGame';
 import { freePairInDom, key, tileEls } from './test/mahjong';
 import { setCoarsePointer } from './test/touchEnv';
@@ -70,7 +70,8 @@ describe('Mahjong rules dialog', () => {
     render(<MahjongGame />);
     openRules();
     const text = dialog().textContent ?? '';
-    expect(text).toContain('Egy lap akkor szabad, ha nincs rajta másik, és a bal vagy a jobb oldala szabad.');
+    expect(text).toContain('Egy lap akkor szabad, ha nincs rajta másik lap, és a bal vagy a jobb oldala nyitott.');
+    expect(text).toContain('A Szabad pár számláló mutatja');
     expect(text).toContain('Csak két egyforma lap vehető le együtt');
     expect(text).toContain('Bármelyik két virág egy pár, és bármelyik két évszak is.');
     expect(text).toContain('Ha nincs több szabad pár, keverd meg a megmaradt lapokat');
@@ -84,7 +85,8 @@ describe('Mahjong rules dialog', () => {
     expect(text).toContain(`laponként ${hu(CLEAR_POINTS_PER_TILE)} pontot`);
     expect(text).toContain(`legfeljebb ${hu(TIME_POINTS_PER_TILE)} pontot`);
     expect(text).toContain(`Egy tipp ${hu(COSTS.hint)}, egy keverés ${hu(COSTS.shuffle)} pontba kerül.`);
-    expect(text).toContain(`legfeljebb ${hu(MAX_SCORE)} pontot`);
+    expect(text).toContain(`laponként ${hu(PERFECT_POINTS_PER_TILE)} pontot ér, a 144 lapos elrendezéseken legfeljebb ${hu(BEST_POSSIBLE)} pontot`);
+    expect(BEST_POSSIBLE).toBe(2880);
   });
 
   it.each([false, true])('has a described diagram whose free and blocked tiles agree with the engine (dental %s)', (dental) => {

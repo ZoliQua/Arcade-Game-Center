@@ -17,11 +17,24 @@ export const DEMO_READ_MS = 750;
 export const DEMO_RESTART_MS = 2400;
 
 type Solver = { candidates: string[][]; tried: Set<string>; plan: string[] | null };
-const freshSolver = (words: WordLists): Solver => ({ candidates: wordsFrom(words.accepted), tried: new Set(), plan: null });
+/**
+ * The demo's guesses are on show on the landing page, so it picks only from the hand-curated lists (answers and
+ * dental words), never from the whole accepted list. The answer is always one of them, so a consistent guess exists.
+ */
+const curatedSets = new WeakMap<WordLists, Set<string>>();
+function curated(words: WordLists): Set<string> {
+  let set = curatedSets.get(words);
+  if (!set) {
+    set = new Set([...words.answers, ...words.dental].map((units) => units.join('|')));
+    curatedSets.set(words, set);
+  }
+  return set;
+}
+const freshSolver = (words: WordLists): Solver => ({ candidates: wordsFrom(curated(words)), tried: new Set(), plan: null });
 
 /**
  * Attract mode for the portal landing page: an autopilot plays the real engine in the UI language's lists
- * (the dental list in dental mode). Each guess is an accepted word consistent with every mark so far that
+ * (the dental list in dental mode). Each guess is an answer or dental word consistent with every mark so far that
  * covers the most untried common letters; the round restarts after its result. No input, no stats, no saves;
  * frozen while `active` is false.
  */

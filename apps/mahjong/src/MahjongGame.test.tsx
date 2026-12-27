@@ -47,18 +47,28 @@ describe('Mahjong game', () => {
     expect(tiles()).toBe(144);
   });
 
-  it('the stat that counts free matching pairs is called Moves, not Pairs', () => {
+  // Review Focus: the stat counts the free matching pairs now, so it must not read like moves made (or pairs taken).
+  it('the stat that counts free matching pairs is called Open pairs, with short words for the phone strip', () => {
+    const labels = () => Array.from(document.querySelectorAll('.arc-stat dt')).map((d) => d.textContent ?? '');
+    const expected = { en: ['Score', 'Best', 'Tiles', 'Open pairs', 'Time'], hu: ['Pont', 'Rekord', 'Lapok', 'Szabad pár', 'Idő'], de: ['Punkte', 'Rekord', 'Steine', 'Freie Paare', 'Zeit'] };
+    for (const lang of ['en', 'hu', 'de'] as const) {
+      cleanup();
+      applyLang(lang, { silent: true });
+      render(<MahjongGame />);
+      expect(labels()).toEqual(expected[lang]);
+      expect(stats()).not.toMatch(/Moves|Lépések|Züge/);
+      // At 375 px a strip column holds about 7 capitals per line (the open-pairs label wraps between its words).
+      for (const word of labels().flatMap((l) => l.split(' '))) expect(word.length, `${lang} ${word}`).toBeLessThanOrEqual(7);
+    }
+  });
+
+  // Review Focus: the score note states the real maximum of the chosen layout, not the 3000 portal cap.
+  it('the score note states the layout\'s real maximum', () => {
     render(<MahjongGame />);
-    expect(stats()).toMatch(/Moves\s*\d+/);
-    expect(stats()).not.toMatch(/Pairs/);
-    cleanup();
-    applyLang('hu', { silent: true });
-    render(<MahjongGame />);
-    expect(stats()).toMatch(/Lépések/);
-    cleanup();
-    applyLang('de', { silent: true });
-    render(<MahjongGame />);
-    expect(stats()).toMatch(/Züge/);
+    expect(document.body.textContent).toContain('A perfect game on this layout pays 2,880 points.');
+    expect(document.body.textContent).not.toMatch(/3,000/);
+    act(() => void fireEvent.click(screen.getByRole('button', { name: /Bridge/ })));
+    expect(document.body.textContent).toContain('A perfect game on this layout pays 1,280 points.');
   });
 
   it('embedded hides the title', () => {

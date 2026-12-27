@@ -48,10 +48,11 @@ export function isWordGuessSession(v: unknown): v is WordGuessSession {
 
 /**
  * Whether a restored play still matches the word lists now loaded (they change between versions): every index of
- * its order must lie inside the pool of its mode, or `nextRound` would read past the list. The round in play
- * carries its own answer, which `isRound` already checked to be five units.
+ * its order must lie inside the pool of its mode, or `nextRound` would read past the list, and the answer of the
+ * round in play must still be an accepted word (a word since removed, e.g. by the blocklist, is not played on).
+ * `isRound` already checked the answer to be five units.
  */
-export function playFitsLists(play: PlayState, words: Pick<Words, 'answers' | 'dental'>): boolean {
+export function playFitsLists(play: PlayState, words: Pick<Words, 'answers' | 'dental' | 'accepted'>): boolean {
   const size = (play.dental ? words.dental : words.answers).length;
-  return play.order.every((i) => i < size);
+  return play.order.every((i) => i < size) && words.accepted.has(play.round.answer.join('|'));
 }

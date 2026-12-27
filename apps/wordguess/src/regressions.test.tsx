@@ -132,6 +132,30 @@ describe('overlay shortcuts after a mouse click', () => {
   });
 });
 
+describe('keyboard-only play keeps the card keys', () => {
+  // Space on a keyboard-focused hard-mode checkbox opens "Start over?"; Enter then confirms it.
+  it('Enter confirms the card opened with the keyboard from the hard-mode checkbox', async () => {
+    await renderGame();
+    click('Start');
+    typeWord('cr');
+    const hard = screen.getByRole('checkbox', { name: /Hard mode/ }) as HTMLInputElement;
+    // Tab reaches the checkbox: a key press, then the focus.
+    act(() => {
+      fireEvent.keyDown(document.body, { key: 'Tab' });
+      hard.focus();
+    });
+    // The browser toggles a focused checkbox on Space with a click.
+    keyOn(hard, ' ');
+    act(() => void fireEvent.click(hard));
+    expect(screen.getByRole('dialog', { name: 'Start over?' })).toBeTruthy();
+    expect(hard.disabled).toBe(true);
+    keyOn(hard, 'Enter');
+    expect(screen.queryByRole('dialog', { name: 'Start over?' })).toBeNull();
+    expect(hard.checked).toBe(true);
+    expect(hard.disabled).toBe(false);
+  });
+});
+
 describe('keys while a round is played', () => {
   it('typing goes on after a click on the hard-mode checkbox', async () => {
     await renderGame();

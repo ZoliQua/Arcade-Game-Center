@@ -94,8 +94,10 @@ export function deal(layout: Layout, seed: number): Tile[] {
 }
 
 /**
- * Move the tiles on the highest layer down onto the layer below, each to the nearest spot (in whole
- * tiles) that does not overlap anything already there. Used only when a position cannot be cleared.
+ * Move the tiles on the highest layer down, each to the nearest spot that does not overlap anything
+ * already there and rests fully on the layer below (every half-tile under it covered), so no tile ever
+ * floats. The layer just below is tried first; if it has no such spot the tile drops further, down to
+ * the floor, where a spot always exists. Used only when a position cannot be cleared.
  */
 function lowerTopLayer(slots: Slot[]): Slot[] {
   const top = Math.max(...slots.map((s) => s.z));
@@ -103,23 +105,50 @@ function lowerTopLayer(slots: Slot[]): Slot[] {
   const placed = slots.filter((s) => s.z < top).map((s) => ({ ...s }));
   const overlaps = (x: number, y: number, z: number) =>
     placed.some((p) => p.z === z && Math.abs(p.x - x) < 2 && Math.abs(p.y - y) < 2);
-  const moved = new Map<Slot, Slot>();
-  const movers = slots.filter((s) => s.z === top).sort((a, b) => a.y - b.y || a.x - b.x);
-  for (const s of movers) {
-    const z = top - 1;
-    let found: Slot | null = null;
-    for (let r = 0; !found; r++) {
-      for (let k = -r; k <= r && !found; k++) {
-        for (const m of [-(r - Math.abs(k)), r - Math.abs(k)]) {
-          const x = s.x + 2 * k;
-          const y = s.y + 2 * m;
-          if (x >= 0 && y >= 0 && !overlaps(x, y, z)) {
-            found = { x, y, z };
-            break;
-          }
+  const covered = (cx: number, cy: number, z: number) =>
+    placed.some((p) => p.z === z && cx - p.x >= 0 && cx - p.x <= 1 && cy - p.y >= 0 && cy - p.y <= 1);
+  const supported = (x: number, y: number, z: number) =>
+    z === 0 || (covered(x, y, z - 1) && covered(x + 1, y, z - 1) && covered(x, y + 1, z - 1) && covered(x + 1, y + 1, z - 1));
+
+  /** Nearest supported free spot on a raised layer (any half-tile position over the layer below), or null. */
+  const raisedSpot = (s: Slot, z: number): Slot | null => {
+    const below = placed.filter((p) => p.z === z - 1);
+    if (below.length === 0) return null;
+    let best: Slot | null = null;
+    let bestD = Infinity;
+    const [x0, x1] = [Math.min(...below.map((p) => p.x)), Math.max(...below.map((p) => p.x))];
+    const [y0, y1] = [Math.min(...below.map((p) => p.y)), Math.max(...below.map((p) => p.y))];
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const d = (x - s.x) ** 2 + (y - s.y) ** 2;
+        if (d < bestD && supported(x, y, z) && !overlaps(x, y, z)) {
+          best = { x, y, z };
+          bestD = d;
         }
       }
     }
+    return best;
+  };
+
+  /** Nearest free floor spot, searched in whole-tile steps around the old position (always found). */
+  const floorSpot = (s: Slot): Slot => {
+    for (let r = 0; ; r++) {
+      for (let k = -r; k <= r; k++) {
+        for (const m of [-(r - Math.abs(k)), r - Math.abs(k)]) {
+          const x = s.x + 2 * k;
+          const y = s.y + 2 * m;
+          if (x >= 0 && y >= 0 && !overlaps(x, y, 0)) return { x, y, z: 0 };
+        }
+      }
+    }
+  };
+
+  const moved = new Map<Slot, Slot>();
+  const movers = slots.filter((s) => s.z === top).sort((a, b) => a.y - b.y || a.x - b.x);
+  for (const s of movers) {
+    let found: Slot | null = null;
+    for (let z = top - 1; z > 0 && !found; z--) found = raisedSpot(s, z);
+    found ??= floorSpot(s);
     placed.push(found);
     moved.set(s, found);
   }

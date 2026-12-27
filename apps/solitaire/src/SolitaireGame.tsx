@@ -111,8 +111,10 @@ const readMode = (): ModeId => {
 };
 const readDeck = (): DeckStyle => (readString(DECK_KEY) === 'grey' ? 'grey' : 'color');
 
+/** A control that answers Enter / Space itself; a disabled button answers nothing. */
 const isButtonTarget = (target: EventTarget | null): boolean =>
-  target instanceof Element && (target.tagName === 'BUTTON' || target.getAttribute('role') === 'button');
+  target instanceof Element &&
+  ((target.tagName === 'BUTTON' && !(target as HTMLButtonElement).disabled) || target.getAttribute('role') === 'button');
 
 /**
  * Whether Enter / Space belong to the focused button rather than to the game. While an overlay card is shown, a
@@ -750,7 +752,7 @@ export function SolitaireGame(props: ArcadeGameProps = {}) {
               >
                 {status === 'running' ? k('pause') : status === 'paused' ? k('resume') : status === 'idle' ? k('start') : t('playAgain')}
               </button>
-              <button type="button" className="arc-btn" onClick={requestNewGame}>
+              <button type="button" className="arc-btn" onClick={requestNewGame} disabled={confirm !== null}>
                 {t('newGame')}
               </button>
             </div>
@@ -792,6 +794,7 @@ export function SolitaireGame(props: ArcadeGameProps = {}) {
                       key={v}
                       type="button"
                       aria-pressed={currentVariant === v}
+                      disabled={confirm !== null}
                       onClick={() => selectMode(currentVariant === v ? game.mode : DEFAULT_MODE[v])}
                     >
                       {t(VARIANT_KEY[v])}
@@ -804,7 +807,7 @@ export function SolitaireGame(props: ArcadeGameProps = {}) {
                   <span className={styles.settingLabel}>{t('settingOption')}</span>
                   <div className="arc-segmented arc-segmented--full" role="group" aria-label={t('settingOption')}>
                     {options.map(([mode, label]) => (
-                      <button key={mode} type="button" aria-pressed={game.mode === mode} onClick={() => selectMode(mode)}>
+                      <button key={mode} type="button" aria-pressed={game.mode === mode} disabled={confirm !== null} onClick={() => selectMode(mode)}>
                         {t(label)}
                       </button>
                     ))}

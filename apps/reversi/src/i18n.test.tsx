@@ -55,10 +55,35 @@ describe('Reversi i18n', () => {
   it('renders the German start card and setup', () => {
     applyLang('de');
     render(<ReversiGame />);
-    expect(screen.getByRole('dialog', { name: 'Reversi' }).textContent).toMatch(/Du spielst dunkel; Dunkel beginnt/);
+    expect(screen.getByRole('dialog', { name: 'Reversi' }).textContent).toMatch(/Du spielst Dunkel; Dunkel beginnt/);
     expect(screen.getByRole('button', { name: 'Leicht' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Zwei Spieler' })).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Reversi-Brett, 8×8' })).toBeTruthy();
+  });
+
+  it.each([
+    ['en', 'Light', /You play light; dark moves first/],
+    ['hu', 'Világos', /Te világos színnel játszol; a sötét kezd/],
+    ['de', 'Hell', /Du spielst Hell; Dunkel beginnt/],
+  ] as const)('names the chosen colour in the start card with the right grammar (%s)', (lang, button, text) => {
+    applyLang(lang);
+    render(<ReversiGame />);
+    act(() => void fireEvent.click(screen.getByRole('button', { name: button })));
+    expect(screen.getByRole('dialog', { name: 'Reversi' }).textContent).toMatch(text);
+  });
+
+  it('keeps the stat labels short enough for the 375 px phone strip', () => {
+    for (const lang of LANGS) {
+      for (const key of ['statBest', 'statDiscs', 'statMoves'] as const) {
+        expect(MESSAGES[lang][key].length, `${lang}.${key}`).toBeLessThanOrEqual(7);
+      }
+    }
+  });
+
+  it('has a natural Hungarian subtitle', () => {
+    applyLang('hu');
+    render(<ReversiGame />);
+    expect(document.querySelector('.arc-game__sub')?.textContent).toBe('Fordítsd át az ellenfél korongjait, és foglald el a táblát');
   });
 
   it('uses the Hungarian game name and labels', () => {

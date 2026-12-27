@@ -65,3 +65,25 @@ describe('a button that had keyboard focus and is then clicked', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
+
+describe('keyboard-only play keeps the card keys', () => {
+  // Enter on a keyboard-focused level button opens "Abandon this board?"; the next Enter confirms it (no re-click).
+  it('Enter confirms the card opened with the keyboard from a level button', () => {
+    const { container } = render(<MinesweeperGame />);
+    act(() => key(' '));
+    act(() => void fireEvent.click(cell(container, 40)));
+    const expert = button('Expert');
+    act(() => expert.focus());
+    // The browser turns Enter on a focused button into a click.
+    act(() => {
+      fireEvent.keyDown(expert, { key: 'Enter' });
+      fireEvent.click(expert);
+    });
+    expect(screen.getByRole('dialog', { name: 'Abandon this board?' })).toBeTruthy();
+    expect((expert as HTMLButtonElement).disabled).toBe(true);
+    expect((button('Hexagonal') as HTMLButtonElement).disabled).toBe(true);
+    keyOn(expert, 'Enter');
+    expect(screen.queryByRole('dialog', { name: 'Abandon this board?' })).toBeNull();
+    expect(board().getAttribute('data-cols')).toBe('30');
+  });
+});

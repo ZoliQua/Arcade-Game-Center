@@ -151,6 +151,27 @@ describe('keyboard-only play keeps the card keys', () => {
     expect(document.activeElement?.hasAttribute('data-cell')).toBe(true);
   });
 
+  // Enter on a keyboard-focused difficulty button opens "New puzzle?"; the next Enter confirms it (no re-click).
+  it('Enter confirms the new-puzzle card opened with the keyboard from a difficulty button', () => {
+    const { container } = start();
+    click(cell(container, EMPTY_CELLS[0]));
+    press('4');
+    const hard = button('Hard');
+    act(() => hard.focus());
+    // The browser turns Enter on a focused button into a click.
+    act(() => {
+      fireEvent.keyDown(hard, { key: 'Enter' });
+      fireEvent.click(hard);
+    });
+    expect(screen.getByRole('dialog', { name: /new puzzle/i })).toBeTruthy();
+    expect((hard as HTMLButtonElement).disabled).toBe(true);
+    expect((button('Check mistakes') as HTMLButtonElement).disabled).toBe(true);
+    keyOn(hard, 'Enter');
+    expect(screen.queryByRole('dialog', { name: /new puzzle/i })).toBeNull();
+    expect(button('Hard').getAttribute('aria-pressed')).toBe('true');
+    expect(cell(container, EMPTY_CELLS[0]).dataset.value).toBe('0');
+  });
+
   it('a setup button that had keyboard focus and is then clicked gives Space to the card', () => {
     render(<SudokuGame />);
     const check = button('Check mistakes');

@@ -4,7 +4,7 @@ import { TileView } from './components/TileView';
 import { MESSAGES } from './i18n';
 import type { Slot } from './logic/board';
 import { slotIsFree } from './logic/board';
-import { CLEAR_POINTS_PER_TILE, COSTS, MAX_SCORE, PAIR_POINTS, TIME_POINTS_PER_TILE } from './logic/scoring';
+import { BEST_POSSIBLE, CLEAR_POINTS_PER_TILE, COSTS, PAIR_POINTS, PERFECT_POINTS_PER_TILE, TIME_POINTS_PER_TILE } from './logic/scoring';
 import type { Face } from './logic/tiles';
 
 /** The diagram's units: one half-tile is `U` wide; a tile is two units wide and 1.3 times as tall. */
@@ -133,7 +133,7 @@ export function useRulesSections(): RulesSection[] {
           <p>{m('rulesScoreIntro', { pair: num(PAIR_POINTS) })}</p>
           <p>{m('rulesScoreClear', { clear: num(CLEAR_POINTS_PER_TILE), speed: num(TIME_POINTS_PER_TILE) })}</p>
           <p>{m('rulesScoreCosts', { hint: num(COSTS.hint), shuffle: num(COSTS.shuffle) })}</p>
-          <p>{m('rulesScoreCap', { cap: num(MAX_SCORE) })}</p>
+          <p>{m('rulesScoreCap', { per: num(PERFECT_POINTS_PER_TILE), max: num(BEST_POSSIBLE) })}</p>
         </>
       ),
     },

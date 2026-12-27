@@ -86,3 +86,24 @@ export function movePassesFixture(side: Side): { state: GameState; sq: number } 
   }
   throw new Error(`no ${side} pass-after-move fixture found`);
 }
+
+/** A running game: `first` makes `side` pass, then the mover's only move, `second`, ends the game. */
+export function passThenEndFixture(): { state: GameState; first: number; second: number; side: Side } {
+  for (let seed = 1; seed < 20000; seed++) {
+    const rng = seededRng(seed);
+    let g = newGame();
+    while (!g.result) {
+      const legal = legalMoves(g.board, g.toMove);
+      const sq = legal[Math.floor(rng() * legal.length)];
+      const next = play(g, sq);
+      if (next.passed && !next.result) {
+        const after = legalMoves(next.board, next.toMove);
+        if (after.length === 1 && play(next, after[0]).result?.winner && g.toMove !== next.passed) {
+          return { state: g, first: sq, second: after[0], side: next.passed };
+        }
+      }
+      g = next;
+    }
+  }
+  throw new Error('no pass-then-end fixture found');
+}

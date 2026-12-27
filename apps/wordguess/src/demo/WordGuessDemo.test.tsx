@@ -71,9 +71,11 @@ describe('<WordGuessDemo />', () => {
     expect(localStorage.length).toBe(0);
   });
 
-  it.each(['en', 'hu', 'de'] as const)('never guesses a word that contradicts the earlier marks, and only words of the %s list', async (lang) => {
+  it.each(['en', 'hu', 'de'] as const)('never guesses a word that contradicts the earlier marks, and only curated words of the %s lists', async (lang) => {
     applyLang(lang, { silent: true });
-    const accepted = (await loadWords(lang)).accepted;
+    const lists = await loadWords(lang);
+    // The landing page shows its guesses: only hand-curated answers and dental words, never the whole accepted list.
+    const curated = new Set([...lists.answers, ...lists.dental].map((u) => u.join('|')));
     const { container } = render(<WordGuessDemo />);
     await settle();
     let checked = 0;
@@ -81,7 +83,7 @@ describe('<WordGuessDemo />', () => {
       tick();
       const rows = submitted(container);
       expectConsistent(rows);
-      for (const row of rows) expect(accepted.has(row.units.join('|'))).toBe(true);
+      for (const row of rows) expect(curated.has(row.units.join('|')), row.units.join('')).toBe(true);
       checked = Math.max(checked, rows.length);
     }
     expect(round(container)).toBeGreaterThanOrEqual(6);

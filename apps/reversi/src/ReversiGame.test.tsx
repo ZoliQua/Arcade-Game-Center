@@ -6,7 +6,7 @@ import { ReversiGame } from './ReversiGame';
 import { play } from './logic/game';
 import { reversiScore } from './logic/scoring';
 import { SESSION_SCHEMA } from './logic/session';
-import { cell, key, lastMoveFixture, movePassesFixture, OPENING, passFixture, randomGame, saveGame } from './test/reversi';
+import { cell, key, lastMoveFixture, movePassesFixture, OPENING, passFixture, passThenEndFixture, randomGame, saveGame } from './test/reversi';
 
 beforeEach(() => {
   localStorage.clear();
@@ -96,7 +96,7 @@ describe('Reversi game', () => {
 
   it('shows the disc counts in the stat panel', () => {
     started();
-    expect(stats()).toMatch(/Discs\s*2–2/);
+    expect(stats()).toMatch(/Discs\s*Dark: 2–Light: 2/);
   });
 
   it('playing light lets the AI open', () => {
@@ -281,5 +281,50 @@ describe('Reversi saved games and passes', () => {
   it('embedded hides the title', () => {
     render(<ReversiGame embedded />);
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+  });
+});
+
+describe('Reversi game over', () => {
+  it('names the result under the board at once, not the previous pass banner', () => {
+    const { state, first, second } = passThenEndFixture();
+    saveGame('pvp', 'dark', state);
+    const { container } = render(<ReversiGame />);
+    click('Resume');
+    tap(cell(container, Math.floor(first / 8), first % 8));
+    expect(banner()).toMatch(/passes: no legal move\./);
+    act(() => void vi.advanceTimersByTime(300));
+    tap(cell(container, Math.floor(second / 8), second % 8));
+    // No timer has run since the last move: the card is not up yet, the status already says who won.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(banner()).toMatch(/^(Dark|Light) wins!$/);
+  });
+
+  it('records a two-player game from the first player, whatever colour was left over', () => {
+    for (const leftover of ['dark', 'light'] as const) {
+      cleanup();
+      localStorage.clear();
+      const { state, sq } = lastMoveFixture();
+      const winner = play(state, sq).result!.winner;
+      saveGame('pvp', leftover, state);
+      const onRunEnd = vi.fn();
+      const { container } = render(<ReversiGame onRunEnd={onRunEnd} />);
+      click('Resume');
+      tap(cell(container, Math.floor(sq / 8), sq % 8));
+      expect(onRunEnd).toHaveBeenCalledWith(expect.objectContaining({ outcome: winner === 'dark' ? 'win' : 'loss', ranked: false }));
+    }
+  });
+
+  it.each([
+    ['en', 'Dark: ', 'Light: '],
+    ['hu', 'Sötét: ', 'Világos: '],
+    ['de', 'Dunkel: ', 'Hell: '],
+  ] as const)('reads the side names with the disc counts (%s)', (lang, dark, light) => {
+    applyLang(lang);
+    render(<ReversiGame />);
+    act(() => key(' '));
+    const discs = [...document.querySelectorAll('.arc-stat')].find((el) => el.querySelector('[data-side]'))!;
+    expect(discs.querySelector('dd')!.textContent).toBe(`${dark}2–${light}2`);
+    // The icons stay hidden from assistive tech.
+    expect(discs.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
 });

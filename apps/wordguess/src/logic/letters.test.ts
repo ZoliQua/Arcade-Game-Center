@@ -144,3 +144,15 @@ describe('backspace', () => {
     expect(backspace([])).toEqual([]);
   });
 });
+
+describe('upper', () => {
+  it('writes ß as the capital ẞ, not SS, and keeps a word five units long', async () => {
+    const { upper } = await import('./letters');
+    expect(upper('ß')).toBe('ẞ');
+    expect(upper('fleiß')).toBe('FLEIẞ');
+    expect([...upper('fleiß')]).toHaveLength(5);
+    expect(upper('ä')).toBe('Ä');
+    expect(upper('dzs')).toBe('DZS');
+    expect(upper('a')).toBe('A');
+  });
+});

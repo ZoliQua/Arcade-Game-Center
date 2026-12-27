@@ -8,6 +8,8 @@ export type ModeSelectProps = {
   /** Classic / hex level to return to when leaving time attack. */
   lastLevel?: Level;
   onChange: (mode: ModeSelection) => void;
+  /** While a confirm card waits, the picker is locked (so Enter on it goes to the card). */
+  disabled?: boolean;
 };
 
 const KINDS: ReadonlyArray<{ id: ModeKind; label: MessageKey; hint: MessageKey }> = [
@@ -17,7 +19,7 @@ const KINDS: ReadonlyArray<{ id: ModeKind; label: MessageKey; hint: MessageKey }
 ];
 
 /** Mode (Classic / Hexagonal / Time attack) and, for the first two, the level. */
-export const ModeSelect = ({ mode, lastLevel, onChange }: ModeSelectProps) => {
+export const ModeSelect = ({ mode, lastLevel, onChange, disabled = false }: ModeSelectProps) => {
   const t = useMessages(MESSAGES);
   const [lang] = useLang();
   const min = formatNumber(TIME_ATTACK_MS / 60_000, lang);
@@ -29,6 +31,7 @@ export const ModeSelect = ({ mode, lastLevel, onChange }: ModeSelectProps) => {
             type="button"
             key={id}
             aria-pressed={id === mode.kind}
+            disabled={disabled}
             title={t(hint, { min })}
             onClick={() => onChange({ kind: id, level: id === 'timeAttack' ? 'beginner' : mode.kind === 'timeAttack' ? (lastLevel ?? 'beginner') : mode.level })}
           >
@@ -43,6 +46,7 @@ export const ModeSelect = ({ mode, lastLevel, onChange }: ModeSelectProps) => {
               type="button"
               key={level}
               aria-pressed={level === mode.level}
+              disabled={disabled}
               onClick={() => onChange({ kind: mode.kind, level })}
             >
               {t(LEVEL_KEY[level])}

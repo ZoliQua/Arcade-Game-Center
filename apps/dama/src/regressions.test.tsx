@@ -109,6 +109,28 @@ describe('keyboard-only play keeps the card keys', () => {
     expect(cell(container, 5, 0).dataset.piece).toBe('white');
   });
 
+  // Enter on a keyboard-focused setup button opens "Start over?"; the next Enter confirms it (no re-click).
+  it('Enter confirms the restart card opened with the keyboard from a setup button', () => {
+    const { container } = render(<DamaGame />);
+    act(() => void fireEvent.click(button('Easy')));
+    keyActive(' ');
+    act(() => void fireEvent.click(cell(container, 5, 0)));
+    act(() => void fireEvent.click(cell(container, 4, 1)));
+    act(() => void vi.advanceTimersByTime(1500));
+    const intl = button('10×10 International');
+    act(() => intl.focus());
+    // The browser turns Enter on a focused button into a click.
+    act(() => {
+      fireEvent.keyDown(intl, { key: 'Enter' });
+      fireEvent.click(intl);
+    });
+    expect(screen.getByRole('dialog', { name: 'Start over?' })).toBeTruthy();
+    expect((intl as HTMLButtonElement).disabled).toBe(true);
+    keyOn(intl, 'Enter');
+    expect(screen.queryByRole('dialog', { name: 'Start over?' })).toBeNull();
+    expect(container.querySelector('[data-size="10"]')).toBeTruthy();
+  });
+
   it('a setup button that had keyboard focus and is then clicked gives Space to the card', () => {
     render(<DamaGame />);
     const hard = button('Hard');

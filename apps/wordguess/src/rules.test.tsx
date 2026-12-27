@@ -173,6 +173,6 @@ describe('Word guess rules dialog', () => {
     act(() => void fireEvent.click(screen.getByRole('button', { name: 'Schließen' })));
     // The typed letters belong to a Hungarian round: German asks whether to keep it.
     expect(screen.getByRole('dialog', { name: 'Sprache geändert' })).toBeTruthy();
-    expect(stats()).toMatch(/Wörter\s*0/);
+    expect(stats()).toMatch(/Serie\s*0/);
   });
 });

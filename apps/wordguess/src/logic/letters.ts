@@ -25,6 +25,12 @@ const UNIT_SETS: Record<WordLang, ReadonlySet<string>> = {
 
 const MAX_UNIT: Record<WordLang, number> = { en: 1, de: 1, hu: 3 };
 
+/**
+ * A letter unit (or a word) in capitals for display. `'ß'.toUpperCase()` is "SS", two letters, so ß is written as the
+ * capital ẞ (U+1E9E) and a word keeps one capital per unit; everything else is plain `toUpperCase`.
+ */
+export const upper = (text: string): string => text.replace(/ß/g, 'ẞ').toUpperCase();
+
 const normalise = (text: string): string => text.normalize('NFC').toLowerCase().normalize('NFC');
 
 /**

@@ -37,7 +37,7 @@ import { Setup } from './components/Setup';
 import { useAITurn } from './hooks/useAITurn';
 import { MESSAGES, OPPONENT_KEY, SIDE_KEY } from './i18n';
 import { counts, legalMoves, type Side } from './logic/board';
-import { initPlay, isAI, moveCursor, playReducer } from './logic/play';
+import { initPlay, isAI, moveCursor, playReducer, statsSide } from './logic/play';
 import { humanOutcome, MAX_SCORE, reversiScore } from './logic/scoring';
 import { isReversiSession, isSide, OPPONENTS, SESSION_SCHEMA, toSession, type Opponent, type ReversiSession } from './logic/session';
 import { useRulesSections } from './rules';
@@ -67,11 +67,11 @@ function readSetup(): { opponent: Opponent; human: Side } {
   return { opponent, human };
 }
 
-/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. */
+/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. A disabled button answers nothing. */
 function handlesActivationKeys(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
   if (!el || typeof el.tagName !== 'string') return false;
-  return el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
+  return (el.tagName === 'BUTTON' && !(el as HTMLButtonElement).disabled) || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
 }
 
 /**
@@ -152,7 +152,7 @@ export function ReversiGame(props: ArcadeGameProps = {}) {
 
   const score = over
     ? reversiScore({
-        outcome: humanOutcome(game, human, resigned),
+        outcome: humanOutcome(game, statsSide(play), resigned),
         difficulty: ai ? opponent : null,
         mine: human === 'dark' ? dark : light,
         theirs: human === 'dark' ? light : dark,
@@ -165,7 +165,7 @@ export function ReversiGame(props: ArcadeGameProps = {}) {
     score,
     seconds,
     runKey,
-    outcome: () => humanOutcome(game, human, resigned),
+    outcome: () => humanOutcome(game, statsSide(play), resigned),
     ranked: ai,
     props,
   });
@@ -394,7 +394,6 @@ export function ReversiGame(props: ArcadeGameProps = {}) {
   const best = Math.max(stats.best, score);
   const newBest = over && score > 0 && score > stats.bestBeforeRun;
   const opponentName = t(OPPONENT_KEY[opponent]);
-  const colourName = t(SIDE_KEY[human]).toLowerCase();
 
   const turnLabel = over ? undefined : ai ? t(humanTurn ? 'turnYou' : 'turnAi') : t(game.toMove === 'dark' ? 'turnDark' : 'turnLight');
 
@@ -412,6 +411,10 @@ export function ReversiGame(props: ArcadeGameProps = {}) {
     return { title, message: `${reason} ${tail}` };
   };
 
+  // The line under the board: at game over it names the result at once (the card follows a moment later),
+  // so a pass banner of the previous move never lingers over a finished game.
+  const notice = over ? (resultCard()?.title ?? '') : banner ? t('passBanner', { side: t(SIDE_KEY[banner.side]) }) : '';
+
   let overlay: { title: string; message: string; actions: OverlayAction[] } | null = null;
   if (pending) {
     overlay = {
@@ -425,7 +428,7 @@ export function ReversiGame(props: ArcadeGameProps = {}) {
   } else if (phase === 'idle') {
     overlay = {
       title: gameName(GAME, lang),
-      message: ai ? t('idleBody', { opponent: opponentName, colour: colourName }) : t('idleBodyPvp'),
+      message: ai ? t(human === 'dark' ? 'idleBodyDark' : 'idleBodyLight', { opponent: opponentName }) : t('idleBodyPvp'),
       actions: [{ label: k('start'), onClick: primary, primary: true, kbd: 'Space' }],
     };
   } else if (over) {
@@ -473,6 +476,7 @@ export function ReversiGame(props: ArcadeGameProps = {}) {
   const discCount = (side: Side, n: number) => (
     <span className={styles.count} data-side={side}>
       <DiscView side={side} className={styles.countIcon} />
+      <span className={styles.sr}>{t(SIDE_KEY[side])}: </span>
       {num(n)}
     </span>
   );
@@ -493,7 +497,7 @@ export function ReversiGame(props: ArcadeGameProps = {}) {
         statusLabel={status === 'running' ? turnLabel : undefined}
         items={[
           { label: k('score'), value: num(score) },
-          { label: k('best'), value: num(best), highlight: newBest },
+          { label: t('statBest'), value: num(best), highlight: newBest },
           {
             label: t('statDiscs'),
             value: (
@@ -530,7 +534,7 @@ export function ReversiGame(props: ArcadeGameProps = {}) {
             {overlay && <GameOverlay {...overlay} />}
           </div>
           <p className={styles.notice} role="status" aria-live="polite" data-testid="reversi-pass">
-            {banner ? t('passBanner', { side: t(SIDE_KEY[banner.side]) }) : ''}
+            {notice}
           </p>
         </div>
 
@@ -567,7 +571,7 @@ export function ReversiGame(props: ArcadeGameProps = {}) {
 
           <section className="arc-panel">
             <h2 className="arc-panel__title">{t('panelSetup')}</h2>
-            <Setup opponent={opponent} human={human} onChange={changeSetup} />
+            <Setup opponent={opponent} human={human} onChange={changeSetup} disabled={pending !== null} />
             <p className={styles.note}>{note}</p>
             {dental && <p className={styles.note}>{t('noteDental')}</p>}
           </section>

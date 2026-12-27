@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { boardWith } from '../test/boards';
 import { counts, legalMoves, type Side } from './board';
-import { chooseMove } from './ai';
+import { chooseMove, searchRoot, Timeout } from './ai';
+import { toRaw } from './evaluate';
 import { newGame, play, type GameState } from './game';
 import { seededRng } from './rng';
 
@@ -81,6 +82,32 @@ describe('chooseMove', () => {
     const s = playoutTo(40, 3);
     for (const level of LEVELS) {
       expect(chooseMove(s, level, seededRng(5), 5000)).toBe(chooseMove(s, level, seededRng(5), 5000));
+    }
+  });
+
+  it('leaves the shared board intact when the endgame solve times out', () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const s = playoutTo(12, seed);
+      if (s.result) continue;
+      const me = s.toMove === 'dark' ? 1 : -1;
+      const b = toRaw(s.board);
+      const before = Array.from(b);
+      const moves = legalMoves(s.board, s.toMove);
+      // nodes = 1023 makes the very first tick trip an already-expired deadline.
+      const clock = { deadline: -Infinity, nodes: 1023 };
+      expect(() => searchRoot(b, me, moves, 12, true, clock)).toThrow(Timeout);
+      expect(Array.from(b)).toEqual(before);
+    }
+  });
+
+  it('keeps one hard move within the original budget after an endgame timeout', () => {
+    for (let seed = 1; seed <= 4; seed++) {
+      const s = playoutTo(12, seed);
+      if (s.result) continue;
+      const t0 = performance.now();
+      const m = chooseMove(s, 'hard', () => 0.5, 5);
+      expect(performance.now() - t0).toBeLessThan(5 + 60);
+      expect(legalMoves(s.board, s.toMove)).toContain(m);
     }
   });
 });

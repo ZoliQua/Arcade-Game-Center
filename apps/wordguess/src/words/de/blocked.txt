@@ -1,0 +1,28 @@
+# Words never accepted, never answers, never shown by the demo: slurs, obscenities, sexual and violent words.
+# This project's own list (MIT). One lowercase NFC word per line; lines starting with # are comments.
+arsch
+bumse
+bumst
+dirne
+ficke
+fickt
+fotze
+geile
+hoden
+homos
+huren
+hurte
+kacke
+luder
+neger
+negro
+nutte
+orgie
+penis
+pisse
+pisst
+porno
+tunte
+tussi
+vögle
+wichs

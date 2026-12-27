@@ -51,6 +51,14 @@ describe('mahjong session', () => {
     expect(bad((s) => (s.play.tiles[0].face = { kind: 'wind', dir: 'Q' }))).toBe(false);
     expect(bad((s) => (s.play.tiles[1].slot.x = 0.5))).toBe(false);
     expect(bad((s) => (s.play.tiles[1].id = 0))).toBe(false);
+    // Ids must equal their index (the UI looks tiles up as tiles[id]): a swapped pair is rejected.
+    expect(
+      bad((s) => {
+        const [a, b] = [s.play.tiles[0], s.play.tiles[1]];
+        s.play.tiles[0] = b;
+        s.play.tiles[1] = a;
+      }),
+    ).toBe(false);
     expect(bad(() => undefined)).toBe(true);
   });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Occupancy, isFree, type Tile } from './board';
 import { deal, dealWithOrder, findSolution, redeal } from './deal';
 import { LAYOUTS, layoutById } from './layouts';
+import { seededRng } from './rng';
 import { FULL_SET, faceId, matches, type Face } from './tiles';
 
 const wind = (dir: 'N' | 'E' | 'S' | 'W'): Face => ({ kind: 'wind', dir });
@@ -185,4 +186,56 @@ describe('redeal', () => {
       }
     }
   });
+});
+
+/** Every half-tile cell under a tile above the floor is covered by a tile on the layer below. */
+function floating(tiles: readonly Tile[]): string | null {
+  for (const x of tiles) {
+    if (x.slot.z === 0) continue;
+    for (const [cx, cy] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
+      const px = x.slot.x + cx;
+      const py = x.slot.y + cy;
+      const under = tiles.some(
+        (o) => o.slot.z === x.slot.z - 1 && px - o.slot.x >= 0 && px - o.slot.x <= 1 && py - o.slot.y >= 0 && py - o.slot.y <= 1,
+      );
+      if (!under) return `tile ${x.id} at ${JSON.stringify(x.slot)} floats over cell ${px},${py}`;
+    }
+  }
+  return null;
+}
+
+describe('support', () => {
+  it('every layout supports each raised tile', () => {
+    for (const l of LAYOUTS) expect(floating(deal(l, 0)), l.id).toBeNull();
+  });
+
+  // Review Focus: lowering tiles on a shuffle never leaves one floating over an empty spot.
+  it('random play with shuffles on every dead end never leaves a tile floating', () => {
+    let moving = 0;
+    for (const l of LAYOUTS) {
+      for (let seed = 0; seed < 120; seed++) {
+        const rng = seededRng(seed * 7919 + 1);
+        let left = deal(l, seed);
+        for (let round = 0; left.length > 0 && round < 40; round++) {
+          for (;;) {
+            const occ = new Occupancy();
+            for (const x of left) occ.add(x.slot);
+            const free = left.filter((x) => occ.isFree(x.slot));
+            const pairs: [Tile, Tile][] = [];
+            for (let i = 0; i < free.length; i++) for (let j = i + 1; j < free.length; j++) if (matches(free[i]!.face, free[j]!.face)) pairs.push([free[i]!, free[j]!]);
+            if (pairs.length === 0) break;
+            const [a, b] = pairs[Math.floor(rng() * pairs.length)]!;
+            left = left.filter((x) => x !== a && x !== b);
+          }
+          if (left.length === 0) break;
+          const before = left.map((x) => x.slot);
+          left = redeal(left, seed * 31 + round);
+          if (left.some((x, i) => x.slot !== before[i] && JSON.stringify(x.slot) !== JSON.stringify(before[i]))) moving++;
+          const err = floating(left);
+          if (err) throw new Error(`${l.id} seed ${seed} round ${round}: ${err}`);
+        }
+      }
+    }
+    expect(moving).toBeGreaterThan(0);
+  }, 60_000);
 });

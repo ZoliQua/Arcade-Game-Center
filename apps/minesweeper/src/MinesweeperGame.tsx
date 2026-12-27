@@ -120,11 +120,11 @@ const readLevelPref = (): Level => {
   return LEVELS.includes(v as never) ? (v as Level) : 'beginner';
 };
 
-/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. */
+/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. A disabled button answers nothing. */
 function handlesActivationKeys(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
   if (!el || typeof el.tagName !== 'string') return false;
-  return el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
+  return (el.tagName === 'BUTTON' && !(el as HTMLButtonElement).disabled) || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
 }
 
 /**
@@ -802,7 +802,7 @@ export function MinesweeperGame(props: ArcadeGameProps = {}) {
 
           <section className="arc-panel">
             <h2 className="arc-panel__title">{t('panelMode')}</h2>
-            <ModeSelect mode={mode} lastLevel={lastLevel} onChange={changeMode} />
+            <ModeSelect mode={mode} lastLevel={lastLevel} onChange={changeMode} disabled={pending !== null} />
             <p className={styles.note}>{modeNote}</p>
           </section>
 

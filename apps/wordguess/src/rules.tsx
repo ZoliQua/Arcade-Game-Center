@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { formatNumber, useDental, useIsTouch, useKitMessages, useLang, useMessages, type RulesSection } from './arcade';
 import { MARK_KEY, MARK_SYMBOL, MESSAGES } from './i18n';
 import { DIAGRAM } from './logic/example';
-import { toLetters } from './logic/letters';
+import { toLetters, upper } from './logic/letters';
 import { markGuess } from './logic/mark';
 import { MAX_SCORE, wordScore } from './logic/scoring';
 import styles from './WordGuessGame.module.css';
@@ -21,14 +21,14 @@ export function GuessDiagram() {
   const { guess, answer } = DIAGRAM[lang];
   const units = toLetters(guess, lang);
   const marks = markGuess(units, toLetters(answer, lang));
-  const spoken = units.map((u, i) => `${u.toUpperCase()}: ${m(MARK_KEY[marks[i]!])}`).join('; ');
-  const vars = { guess: guess.toUpperCase(), answer: answer.toUpperCase() };
+  const spoken = units.map((u, i) => `${upper(u)}: ${m(MARK_KEY[marks[i]!])}`).join('; ');
+  const vars = { guess: upper(guess), answer: upper(answer) };
   return (
     <figure style={{ margin: '8px 0' }} data-dental={dental ? 'true' : 'false'} className={styles.diagram}>
       <div className={styles.row} role="img" aria-label={m('rulesDiagramLabel', { ...vars, marks: spoken })} data-testid="wordguess-diagram" style={{ maxWidth: 260, margin: '0 auto' }}>
         {units.map((u, i) => (
           <div key={i} className={styles.tile} data-mark={marks[i]} data-filled data-len={u.length} data-testid="wordguess-diagram-tile">
-            {u.toUpperCase()}
+            {upper(u)}
             <span className={styles.mark} aria-hidden="true">
               {MARK_SYMBOL[marks[i]!]}
             </span>

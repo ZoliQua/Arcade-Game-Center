@@ -39,7 +39,7 @@ import { readBest, recordBest, type BestMap } from './logic/best';
 import { moveFocus, nearestTile, type Dir } from './logic/focus';
 import { layoutById, LAYOUTS, type LayoutId } from './logic/layouts';
 import { cleared, freeTiles, hint, movesLeft, newPlay, remaining, select, shuffle, undo, withHint, type PlayState } from './logic/play';
-import { COSTS, mahjongScore, MAX_SCORE } from './logic/scoring';
+import { COSTS, mahjongScore, maxScoreFor } from './logic/scoring';
 import { fromSession, isMahjongSession, SESSION_SCHEMA, toSession, type MahjongSession } from './logic/session';
 import { useRulesSections } from './rules';
 import styles from './MahjongGame.module.css';
@@ -82,11 +82,11 @@ function reducer(state: PlayState, action: Action): PlayState {
   }
 }
 
-/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. */
+/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. A disabled button answers nothing. */
 function handlesActivationKeys(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
   if (!el || typeof el.tagName !== 'string') return false;
-  return el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
+  return (el.tagName === 'BUTTON' && !(el as HTMLButtonElement).disabled) || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
 }
 
 /**
@@ -528,7 +528,7 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
         status={status}
         items={[
           { label: k('score'), value: num(score) },
-          { label: k('best'), value: num(best), highlight: newBest },
+          { label: t('statBest'), value: num(best), highlight: newBest },
           { label: t('statTiles'), value: num(left.length) },
           { label: t('statMoves'), value: num(pairsFree) },
           { label: k('time'), value: formatClock(seconds) },
@@ -613,9 +613,9 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
 
           <section className="arc-panel">
             <h2 className="arc-panel__title">{t('panelLayout')}</h2>
-            <Setup layout={play.layoutId} onChange={changeLayout} />
+            <Setup layout={play.layoutId} onChange={changeLayout} disabled={pending !== null} />
             {dental && <p className={styles.note}>{t('noteDental')}</p>}
-            <p className={styles.note}>{t('noteScore', { par: formatClock(layout.par), hint: COSTS.hint, shuffle: COSTS.shuffle, max: num(MAX_SCORE) })}</p>
+            <p className={styles.note}>{t('noteScore', { par: formatClock(layout.par), hint: COSTS.hint, shuffle: COSTS.shuffle, max: num(maxScoreFor(total)) })}</p>
           </section>
 
           <section className="arc-panel">

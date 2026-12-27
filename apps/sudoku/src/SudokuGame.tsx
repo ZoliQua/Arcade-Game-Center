@@ -81,11 +81,11 @@ function readSetup(): { difficulty: Difficulty; mistakeCheck: boolean } {
   return { difficulty, mistakeCheck: typeof v?.mistakeCheck === 'boolean' ? v.mistakeCheck : DEFAULT_SETUP.mistakeCheck };
 }
 
-/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. */
+/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. A disabled button answers nothing. */
 function handlesActivationKeys(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
   if (!el || typeof el.tagName !== 'string') return false;
-  return el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
+  return (el.tagName === 'BUTTON' && !(el as HTMLButtonElement).disabled) || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
 }
 
 /**
@@ -585,7 +585,7 @@ export function SudokuGame(props: ArcadeGameProps = {}) {
 
           <section className="arc-panel">
             <h2 className="arc-panel__title">{t('panelSetup')}</h2>
-            <Setup difficulty={difficulty} mistakeCheck={mistakeCheck} onDifficulty={changeDifficulty} onMistakeCheck={changeMistakeCheck} />
+            <Setup difficulty={difficulty} mistakeCheck={mistakeCheck} onDifficulty={changeDifficulty} onMistakeCheck={changeMistakeCheck} disabled={pending !== null} />
             <p className={styles.note}>{t('checkMistakesNote', { mistake: num(MISTAKE_PENALTY) })}</p>
             <p className={styles.note}>{t('noteScore', { max: num(MAX_SCORE), mistake: num(MISTAKE_PENALTY), hint: num(HINT_PENALTY) })}</p>
           </section>

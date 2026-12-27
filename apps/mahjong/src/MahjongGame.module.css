@@ -129,6 +129,11 @@
   cursor: pointer;
 }
 
+.layoutBtn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .layoutBtn[aria-pressed='true'] {
   background: var(--panel-bg);
   color: var(--text-strong);
@@ -216,16 +221,6 @@
   height: 100%;
 }
 
-.tile:focus-visible {
-  outline: none;
-  z-index: 4;
-}
-
-.tile:focus-visible .face {
-  outline: 3px solid var(--accent-strong, #1d4ed8);
-  outline-offset: 2px;
-}
-
 /* "Show free tiles": a black ring inside a yellow one, so the outline holds without colour. */
 .tile[data-outline] .face {
   box-shadow:
@@ -233,27 +228,14 @@
     inset 0 0 0 4px #ffd23f;
 }
 
-/* Selected: lifted and outlined (a thick black outline with a white gap). */
-.tile[data-selected] {
-  z-index: 3;
-  transform: translate(-6%, -10%);
-  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.5));
-}
-
-.tile[data-selected] .face {
-  outline: 3px solid #14110e;
-  outline-offset: 1px;
-  box-shadow: 0 0 0 5px #fff;
-}
-
-/* A hint: a dashed outline that pulses. */
+/* A hint: a dashed outline that pulses (only while the tile is not selected: see below). */
 .tile[data-hint] .face {
   outline: 3px dashed #14110e;
   outline-offset: 1px;
   box-shadow: 0 0 0 5px #ffd23f;
 }
 
-.tile[data-hint] {
+.tile[data-hint]:not([data-selected]) {
   z-index: 2;
   animation: pulse 900ms ease-in-out infinite alternate;
 }
@@ -267,11 +249,48 @@
   }
 }
 
+/*
+ * Selected: lifted and outlined (a thick solid black outline with a white gap). It comes after the hint and
+ * wins over it, so a hinted tile visibly changes when it is picked: no pulse, a solid outline and the lift.
+ */
+.tile[data-selected] {
+  z-index: 3;
+  transform: translate(-6%, -10%);
+  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.5));
+}
+
+.tile[data-selected] .face {
+  outline: 3px solid #14110e;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px #fff;
+}
+
+/* A selected tile that is also a hint keeps a dashed ring inside its face, so the hint still shows without colour. */
+.tile[data-selected][data-hint] .face::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 2px dashed #14110e;
+  border-radius: 12%;
+  pointer-events: none;
+}
+
+/*
+ * The keyboard focus ring sits on the tile itself, outside the face's selected or hint outline, so it shows
+ * on any tile whatever else is drawn on it.
+ */
+.tile:focus-visible {
+  z-index: 4;
+  outline: 3px solid var(--accent-strong, #1d4ed8);
+  outline-offset: 7px;
+  border-radius: 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tile {
     transition: none;
   }
-  .tile[data-hint] {
+  .tile[data-hint]:not([data-selected]) {
     animation: none;
   }
 }
@@ -288,9 +307,33 @@
   }
 }
 
+/*
+ * Phone stat strip: the kit gives every label one line in equal columns; here a two-word label ("Open pairs")
+ * may wrap between its words instead of being cut off, and the values stay level at the bottom of each box.
+ */
+@media (max-width: 640px) {
+  .game :global(.arc-stat) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .game :global(.arc-stat dt) {
+    white-space: normal;
+    line-height: 1.15;
+  }
+}
+
+/*
+ * Phones: the felt runs from edge to edge of the screen (no side border, a thin padding), so the tiles get every
+ * pixel of the width. The board still scales as one piece, so the layer offsets and tile edges stay the same.
+ */
 @media (max-width: 480px) {
-  .boardWrap {
-    padding: 6px 4px 8px;
+  .boardCol .boardWrap {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    padding: 6px 2px 8px;
+    border-width: 2px 0;
+    border-radius: 0;
   }
 }
 

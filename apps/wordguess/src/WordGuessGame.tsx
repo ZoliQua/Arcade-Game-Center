@@ -9,7 +9,6 @@ import {
   GameOverlay,
   isKey,
   KeyHelp,
-  LANG_NAMES,
   readJSON,
   RulesButton,
   SaveBadge,
@@ -36,8 +35,8 @@ import { Keyboard } from './components/Keyboard';
 import { bestMarks } from './components/layouts';
 import { Setup } from './components/Setup';
 import { ToothFrame } from './components/ToothFrame';
-import { MESSAGES } from './i18n';
-import type { WordLang } from './logic/letters';
+import { MESSAGES, type WordGuessMessageKey } from './i18n';
+import { upper, type WordLang } from './logic/letters';
 import {
   backspace,
   finish,
@@ -59,6 +58,8 @@ import { useRulesSections } from './rules';
 import styles from './WordGuessGame.module.css';
 
 const GAME = 'wordguess' as const;
+/** The languages' names in the UI language ("angol", "Englisch"), not their own names. */
+const LANG_KEY: Record<WordLang, WordGuessMessageKey> = { en: 'langEn', hu: 'langHu', de: 'langDe' };
 const PREF_KEY = 'wordguess.setup';
 /** Lets the last guess show before the result card covers the board. */
 export const RESULT_DELAY_MS = 800;
@@ -75,12 +76,18 @@ function readHard(): boolean {
   return v?.hard === true;
 }
 
-/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. */
+/** A checkbox: a form field that takes no text. */
+function isCheckbox(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  return !!el && el.tagName === 'INPUT' && (el as HTMLInputElement).type === 'checkbox';
+}
+
+/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. A disabled control answers nothing. */
 function handlesActivationKeys(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
   if (!el || typeof el.tagName !== 'string') return false;
-  if (el.tagName === 'INPUT') return (el as HTMLInputElement).type === 'checkbox';
-  return el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
+  if (el.tagName === 'INPUT') return isCheckbox(el) && !(el as HTMLInputElement).disabled;
+  return (el.tagName === 'BUTTON' && !(el as HTMLButtonElement).disabled) || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
 }
 
 /**
@@ -197,7 +204,7 @@ export function WordGuessGame(props: ArcadeGameProps = {}) {
     discard: phase === 'idle' || over || play === null || (!touched && play.solved === 0),
     data: toSession(play ?? ({} as PlayState), seconds),
     seconds,
-    score: 0,
+    score,
   });
 
   // A refusal message is shown for a moment, with a shake of the active row.
@@ -345,7 +352,7 @@ export function WordGuessGame(props: ArcadeGameProps = {}) {
     else if (r.result === 'unknown') refuse(t('msgUnknown'));
     else if (r.result === 'hard-rule') {
       const v = hardViolation(play.round, play.round.current);
-      refuse(v?.kind === 'place' ? t('msgHardPlace', { n: v.index + 1, unit: v.unit.toUpperCase() }) : t('msgHardUse', { unit: (v?.unit ?? '').toUpperCase() }));
+      refuse(v?.kind === 'place' ? t('msgHardPlace', { n: v.index + 1, unit: upper(v.unit) }) : t('msgHardUse', { unit: upper(v?.unit ?? '') }));
     }
   }, [interactive, play, lists, refuse, t]);
 
@@ -405,8 +412,9 @@ export function WordGuessGame(props: ArcadeGameProps = {}) {
       src.pressing = false;
       const a = api.current;
       // A checkbox is a form field but takes no text: the game keeps its keys (Space / Enter go through
-      // `keyStaysOnControl` below, so a checkbox the keyboard reached still toggles with Space).
-      const onCheckbox = handlesActivationKeys(e.target) && (e.target as HTMLElement).tagName === 'INPUT';
+      // `keyStaysOnControl` below, so a checkbox the keyboard reached still toggles with Space; a disabled one
+      // passes Enter on to the card).
+      const onCheckbox = isCheckbox(e.target);
       if (shouldIgnoreKey(e) && !(onCheckbox && !e.metaKey && !e.ctrlKey && !e.altKey)) return;
       if (a.pending) {
         if (e.key === 'Enter' && keyStaysOnControl(e.target, true, src.clickFocused)) return;
@@ -460,9 +468,9 @@ export function WordGuessGame(props: ArcadeGameProps = {}) {
   const newBest = over && score > 0 && score > stats.bestBeforeRun;
   const marks = useMemo(() => (play ? bestMarks(play.round.guesses, play.round.marks) : new Map()), [play]);
   const emptyRound = useMemo(() => ({ answer: [], guesses: [], marks: [], current: [] }), []);
-  const answerText = play ? play.round.answer.join('').toUpperCase() : '';
-  const fromName = play ? LANG_NAMES[play.lang] : '';
-  const toName = LANG_NAMES[lang];
+  const answerText = play ? upper(play.round.answer.join('')) : '';
+  const fromName = play ? t(LANG_KEY[play.lang]) : '';
+  const toName = t(LANG_KEY[lang]);
   const cardVisible = shownFor === roundId && hiddenFor !== roundId;
   const shake = notice?.tick ?? 0;
 
@@ -471,7 +479,8 @@ export function WordGuessGame(props: ArcadeGameProps = {}) {
     message: t('langBody', { from: fromName, to: toName }),
     actions: [
       { label: t('langKeep', { from: fromName }), onClick: keepLang, primary: true, kbd: 'Space' },
-      { label: t('langNew', { to: toName }), onClick: () => startRun(hard) },
+      // A new run discards the streak: it asks first, as New game does.
+      { label: t('langNew', { to: toName }), onClick: requestNew },
     ],
   };
 
@@ -567,8 +576,9 @@ export function WordGuessGame(props: ArcadeGameProps = {}) {
       <StatPanel
         status={gameStatus}
         items={[
-          { label: k('score'), value: num(score) },
-          { label: k('best'), value: num(best), highlight: newBest },
+          // Game-local labels: short enough for the 375 px strip (11 px capitals, five equal columns).
+          { label: t('statScore'), value: num(score) },
+          { label: t('statBest'), value: num(best), highlight: newBest },
           { label: t('statStreak'), value: num(play?.solved ?? 0) },
           { label: t('statTry'), value: `${num(tryNumber)}/${num(MAX_TRIES)}` },
           { label: k('time'), value: formatClock(seconds) },
@@ -623,7 +633,7 @@ export function WordGuessGame(props: ArcadeGameProps = {}) {
 
           <section className="arc-panel">
             <h2 className="arc-panel__title">{t('panelSetup')}</h2>
-            <Setup hard={play && phase !== 'idle' ? play.hard : hard} onChange={changeHard} />
+            <Setup hard={play && phase !== 'idle' ? play.hard : hard} onChange={changeHard} disabled={pending !== null} />
             <p className={styles.note}>{t('noteScore', { max: num(MAX_SCORE) })}</p>
             {(play?.lang ?? lang) === 'hu' && <p className={styles.note}>{t('noteHu')}</p>}
             {dental && <p className={styles.note}>{t('noteDental')}</p>}

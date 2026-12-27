@@ -205,6 +205,18 @@ describe('Word Guess game', () => {
     wait(2500);
     expect(loadSession('wordguess', SESSION_SCHEMA)).not.toBeNull();
   });
+
+  it('autosaves the current score, so the portal save card shows it', async () => {
+    await started();
+    typeWord('crane'); // the first answer, in one try: 120 points
+    enter();
+    wait(900);
+    click('Next word');
+    typeWord('s');
+    wait(2500);
+    expect(stats()).toMatch(/Score\s*120/);
+    expect(loadSession('wordguess', SESSION_SCHEMA)?.score).toBe(120);
+  });
 });
 
 describe('Word Guess hard mode', () => {
@@ -321,15 +333,45 @@ describe('Word Guess after the UI language changed', () => {
     applyLang('hu', { silent: true });
     await renderGame();
     const card = screen.getByRole('dialog', { name: 'Nyelvváltás' });
-    expect(within(card).getByRole('button', { name: /^Folytatás: English/ })).toBeTruthy();
-    expect(within(card).getByRole('button', { name: /^Új menet: Magyar/ })).toBeTruthy();
+    expect(within(card).getByRole('button', { name: /^Folytatás: angol/ })).toBeTruthy();
+    expect(within(card).getByRole('button', { name: /^Új menet: magyar/ })).toBeTruthy();
+  });
+
+  it('names the languages in the UI language, without a wrong case suffix (hu)', async () => {
+    savedEnglishRound();
+    applyLang('hu', { silent: true });
+    await renderGame();
+    const text = screen.getByRole('dialog', { name: 'Nyelvváltás' }).textContent ?? '';
+    expect(text).toContain('Ennek a szónak a nyelve: angol.');
+    expect(text).toContain('A játék nyelve most: magyar.');
+    expect(text).not.toMatch(/English|Magyar|nyelvű|nyelven/);
+  });
+
+  it('names the languages in the UI language (de)', async () => {
+    savedEnglishRound();
+    applyLang('de', { silent: true });
+    await renderGame();
+    const text = screen.getByRole('dialog', { name: 'Sprache geändert' }).textContent ?? '';
+    expect(text).toContain('Dieses Wort ist auf Englisch, deine Sprache ist jetzt Deutsch.');
+    expect(text).toContain('Weiter auf Englisch');
+    expect(text).toContain('Neu auf Deutsch');
+    expect(text).not.toContain('English');
+  });
+
+  it('names the languages in English in the English UI', async () => {
+    const play = freshPlay('de');
+    saveRun({ ...play, solved: 1, score: 60, round: { ...play.round, current: ['t'] } });
+    await renderGame();
+    const text = screen.getByRole('dialog', { name: 'Language changed' }).textContent ?? '';
+    expect(text).toContain('This word is in German, your language is now English.');
+    expect(text).not.toContain('Deutsch');
   });
 
   it('keep finishes the round in the saved language, then the next word comes in the UI language', async () => {
     savedEnglishRound();
     applyLang('hu', { silent: true });
     await renderGame();
-    click('Folytatás: English');
+    click('Folytatás: angol');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(keyButton('q')).toBeTruthy(); // still the English keyboard
     expect(keyButton('cs')).toBeNull();
@@ -340,18 +382,32 @@ describe('Word Guess after the UI language changed', () => {
     wait(900);
     click('Következő szó');
     expect(keyButton('cs')).toBeTruthy(); // Hungarian from here on
-    expect(stats()).toMatch(/Szavak\s*3/); // the streak went on
+    expect(stats()).toMatch(/Szó\s*3/); // the streak went on
     expect(stats()).toMatch(/Pont\s*\d+/);
   });
 
-  it('start new begins a fresh run in the UI language', async () => {
+  it('start new asks first, and keeping the run goes back to the language card', async () => {
     savedEnglishRound();
     applyLang('hu', { silent: true });
     await renderGame();
-    click('Új menet: Magyar');
+    click('Új menet: magyar');
+    expect(screen.getByRole('dialog', { name: 'Újrakezded?' })).toBeTruthy();
+    expect(keyButton('q')).toBeTruthy(); // nothing changed yet
+    expect(stats()).toMatch(/Szó\s*2/);
+    click('Folytatom');
+    expect(screen.getByRole('dialog', { name: 'Nyelvváltás' })).toBeTruthy();
+    expect(stats()).toMatch(/Szó\s*2/);
+  });
+
+  it('start new, once confirmed, begins a fresh run in the UI language', async () => {
+    savedEnglishRound();
+    applyLang('hu', { silent: true });
+    await renderGame();
+    click('Új menet: magyar');
+    click('Újrakezdem');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(keyButton('cs')).toBeTruthy();
-    expect(stats()).toMatch(/Szavak\s*0/);
+    expect(stats()).toMatch(/Szó\s*0/);
     expect(rowText(0)).toBe('');
   });
 
@@ -364,7 +420,7 @@ describe('Word Guess after the UI language changed', () => {
     expect(keyButton('q')).toBeTruthy();
     typeWord('a'); // the card has the keyboard
     expect(rowText(0)).toBe('CR');
-    click('Folytatás: English');
+    click('Folytatás: angol');
     typeWord('a');
     expect(rowText(0)).toBe('CRA');
   });
@@ -378,7 +434,7 @@ describe('Word Guess after the UI language changed', () => {
     await act(async () => {}); // the Hungarian lists load
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(keyButton('cs')).toBeTruthy();
-    expect(stats()).toMatch(/Szavak\s*3/);
+    expect(stats()).toMatch(/Szó\s*3/);
   });
 });
 
@@ -407,6 +463,14 @@ describe('Word Guess lists and saves', () => {
     expect(localStorage.getItem('arcade.session.wordguess')).toBeNull();
     click('Start');
     expect(stats()).toMatch(/Score\s*0/);
+  });
+
+  it('discards a save whose answer is no longer an accepted word', async () => {
+    const play = freshPlay('en');
+    saveRun({ ...play, solved: 1, score: 80, round: { ...play.round, answer: ['q', 'u', 'e', 'e', 'r'], current: ['c'] } });
+    await renderGame();
+    expect(screen.queryByRole('dialog', { name: 'Welcome back' })).toBeNull();
+    expect(localStorage.getItem('arcade.session.wordguess')).toBeNull();
   });
 
   it('keeps a save that fits the loaded lists', async () => {

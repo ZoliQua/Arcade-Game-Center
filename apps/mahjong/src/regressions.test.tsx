@@ -113,6 +113,27 @@ describe('keyboard-only play keeps the card keys', () => {
     expect(document.querySelector('.arc-stats')?.textContent).toMatch(/Tiles\s*144/);
   });
 
+  // Review Focus: Enter on a keyboard-focused layout button opens "Start over?"; the next Enter confirms it.
+  it('Enter confirms the restart card opened with the keyboard from a layout button', () => {
+    const { container } = render(<MahjongGame />);
+    keyActive(' ');
+    const [a, b] = freePairInDom(container);
+    act(() => void fireEvent.click(a));
+    act(() => void fireEvent.click(b));
+    const cross = button(/Cross/);
+    act(() => cross.focus());
+    // The browser turns Enter on a focused button into a click.
+    act(() => {
+      fireEvent.keyDown(cross, { key: 'Enter' });
+      fireEvent.click(cross);
+    });
+    expect(screen.getByRole('dialog', { name: 'Start over?' })).toBeTruthy();
+    expect((cross as HTMLButtonElement).disabled).toBe(true);
+    keyOn(cross, 'Enter');
+    expect(screen.queryByRole('dialog', { name: 'Start over?' })).toBeNull();
+    expect(tileEls(container)).toHaveLength(62);
+  });
+
   it('a layout button that had keyboard focus and is then clicked gives Space to the card', () => {
     render(<MahjongGame />);
     const cross = button(/Cross/);

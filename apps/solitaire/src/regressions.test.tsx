@@ -73,6 +73,26 @@ describe('keyboard-only play keeps the card keys', () => {
     expect(document.activeElement).toBe(pile);
   });
 
+  // Enter on a keyboard-focused mode button opens the switch card; the next Enter confirms it (no re-click).
+  it('Enter confirms the switch card opened with the keyboard from a mode button', () => {
+    render(<SolitaireGame />);
+    key('Enter');
+    key('d');
+    const spider = button('Spider');
+    act(() => spider.focus());
+    // The browser turns Enter on a focused button into a click.
+    act(() => {
+      fireEvent.keyDown(spider, { key: 'Enter' });
+      fireEvent.click(spider);
+    });
+    expect(screen.getByRole('dialog', { name: 'Switch to Spider · 1 suit?' })).toBeTruthy();
+    expect((spider as HTMLButtonElement).disabled).toBe(true);
+    expect((button('New game') as HTMLButtonElement).disabled).toBe(true);
+    keyOn(spider, 'Enter');
+    expect(screen.queryByRole('dialog', { name: 'Switch to Spider · 1 suit?' })).toBeNull();
+    expect(document.querySelectorAll('[data-pile="tableau"]')).toHaveLength(10);
+  });
+
   it('a mode button that had keyboard focus and is then clicked gives Enter to the card', () => {
     render(<SolitaireGame />);
     const freecell = button('FreeCell');

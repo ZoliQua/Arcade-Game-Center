@@ -1,6 +1,6 @@
 import { useMessages } from '../arcade';
 import { MARK_KEY, MARK_SYMBOL, MESSAGES } from '../i18n';
-import { WORD_LENGTH } from '../logic/letters';
+import { upper, WORD_LENGTH } from '../logic/letters';
 import { MAX_TRIES, roundStatus, type Round } from '../logic/play';
 import styles from '../WordGuessGame.module.css';
 
@@ -34,8 +34,8 @@ export function GuessGrid({ round, shakeTick }: GuessGridProps) {
               const mark = submitted ? round.marks[r]![c]! : undefined;
               let label: string;
               if (unit === undefined) label = t('tileEmpty', { r: r + 1, c: c + 1 });
-              else if (mark) label = t('tileLabel', { r: r + 1, c: c + 1, unit: unit.toUpperCase(), mark: t(MARK_KEY[mark]) });
-              else label = t('tileTyping', { r: r + 1, c: c + 1, unit: unit.toUpperCase() });
+              else if (mark) label = t('tileLabel', { r: r + 1, c: c + 1, unit: upper(unit), mark: t(MARK_KEY[mark]) });
+              else label = t('tileTyping', { r: r + 1, c: c + 1, unit: upper(unit) });
               return (
                 <div
                   key={c}
@@ -46,7 +46,7 @@ export function GuessGrid({ round, shakeTick }: GuessGridProps) {
                   data-filled={unit !== undefined || undefined}
                   data-len={unit?.length}
                 >
-                  {unit?.toUpperCase()}
+                  {unit && upper(unit)}
                   {mark && (
                     <span className={styles.mark} aria-hidden="true">
                       {MARK_SYMBOL[mark]}

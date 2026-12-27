@@ -52,3 +52,39 @@ describe('SOURCES.md', () => {
     }
   });
 });
+
+describe.each(LANGS)('blocked.txt (%s)', (lang) => {
+  const read = (name: string): string[] =>
+    readFileSync(join(WORDS_DIR, lang, name), 'utf8')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l !== '' && !l.startsWith('#'));
+  const blocked = read('blocked.txt');
+
+  it('is lowercase NFC, five letter units a word, without duplicates', () => {
+    expect(blocked.length).toBeGreaterThan(10);
+    for (const w of blocked) {
+      expect(w).toBe(w.toLowerCase());
+      expect(w).toBe(w.normalize('NFC'));
+      expect(toLetters(w, lang).length, w).toBe(WORD_LENGTH);
+    }
+    expect(new Set(blocked).size).toBe(blocked.length);
+  });
+
+  it.each(['accepted.txt', 'answers.txt', 'dental.txt'])('keeps every blocked word out of %s', (name) => {
+    const set = new Set(blocked);
+    expect(read(name).filter((w) => set.has(w))).toEqual([]);
+  });
+});
+
+describe('the reported offensive words', () => {
+  const REPORTED: Record<WordLang, string[]> = {
+    en: ['bitch', 'rapes', 'prick', 'semen', 'nigga', 'cunts', 'whore'],
+    hu: ['kurva', 'néger', 'fosik', 'cigány'],
+    de: ['negro', 'penis', 'neger', 'fotze', 'nutte'],
+  };
+  it.each(LANGS)('are blocked in %s', (lang) => {
+    const blocked = readFileSync(join(WORDS_DIR, lang, 'blocked.txt'), 'utf8').split('\n');
+    for (const w of REPORTED[lang]) expect(blocked, w).toContain(w);
+  });
+});

@@ -28,6 +28,12 @@ export function initPlay(opponent: Opponent, human: Side, game: GameState = newG
   return { opponent, human, game, past: [], resigned: false };
 }
 
+/**
+ * The side whose result the run stats record: the human's against the AI; in a two-player game (where the
+ * stored `human` colour is only a leftover) the first player, dark, like white in Dama.
+ */
+export const statsSide = (p: Pick<Play, 'opponent' | 'human'>): Side => (isAI(p.opponent) ? p.human : 'dark');
+
 export const aiSide = (p: Pick<Play, 'human'>): Side => other(p.human);
 
 export function playReducer(state: Play, action: PlayAction): Play {

@@ -1,6 +1,6 @@
 {
   "name": "@arcade/reversi",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Type-safe Reversi in React + Vite + TypeScript — flip discs on an 8x8 board against the computer, shared Zoltan’s Arcade stats. Part of Arcade-Game-Center.",

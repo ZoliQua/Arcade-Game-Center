@@ -1,7 +1,7 @@
 {
   "name": "arcade-game-center",
   "private": true,
-  "version": "3.4.0",
+  "version": "3.4.1",
   "type": "module",
   "description": "Zoltan’s Arcade — one portal for twenty-one classic browser games (Tetris, Snake, 2048, Pac-Man, Gomoku, Tic-Tac-Toe, Breakout, Space Invaders, Connect Four, Nut Sort, Texas Hold'em, Minesweeper, Solitaire, Ulti, Snapszer, Checkers, Sudoku, Nonogram, Reversi, Mahjong Solitaire, Word Guess) with a shared design system, stats, autosave, live demos and a global leaderboard.",
   "license": "MIT",

@@ -209,7 +209,6 @@ barkó
 barna
 barom
 barát
-baszik
 batik
 batka
 batla
@@ -476,7 +475,6 @@ bűvös
 bűzös
 cache
 cafat
-cafka
 cafra
 canga
 cankó
@@ -492,12 +490,10 @@ cerka
 cetli
 cibál
 ciciz
-cickó
 cicus
 cicáz
 cidri
 cifra
-cigány
 cikis
 cikiz
 cikta
@@ -581,7 +577,6 @@ csevej
 csibor
 csibuk
 csibész
-csicska
 csicsog
 csicsás
 csicsáz
@@ -1219,8 +1214,6 @@ forgó
 forma
 forog
 forró
-fosat
-fosik
 foszló
 foszol
 fotel
@@ -1388,7 +1381,6 @@ gazda
 gazdi
 gazol
 gazos
-gebasz
 gebed
 gekkó
 gemma
@@ -2263,7 +2255,6 @@ kupon
 kupál
 kurta
 kuruc
-kurva
 kurír
 kuszál
 kutacs
@@ -2300,7 +2291,6 @@ kásás
 kázus
 kégli
 kéjes
-kéjnő
 kékes
 kékit
 kékít
@@ -2367,7 +2357,6 @@ kóter
 köböl
 köbös
 köböz
-köcsög
 ködös
 köhög
 kökény
@@ -2519,7 +2508,6 @@ lepet
 lepke
 lepra
 lepény
-leszar
 letyeg
 letét
 leves
@@ -3101,7 +3089,6 @@ nádor
 násfa
 nászút
 nátha
-néger
 négus
 négyel
 négyes
@@ -3377,7 +3364,6 @@ popsi
 porhó
 porit
 porló
-pornó
 porol
 poros
 porosz
@@ -3429,7 +3415,6 @@ pulcsi
 pulpa
 pulyka
 pumpa
-punci
 pupák
 purdé
 purim
@@ -3472,7 +3457,6 @@ pátosz
 pázsit
 pécéz
 példa
-pénisz
 pépes
 pézsma
 pírul
@@ -3488,7 +3472,6 @@ pótol
 pótágy
 pózna
 pózol
-pöcsöl
 pöcök
 pödrő
 pödör
@@ -3598,7 +3581,6 @@ rideg
 rigli
 riksa
 rikít
-ringyó
 rinyál
 ripacs
 ripők
@@ -3888,7 +3870,6 @@ szabály
 szabász
 szagol
 szagos
-szajha
 szajkó
 szajré
 szakad
@@ -3910,7 +3891,6 @@ szamba
 szamár
 szanál
 szapul
-szarik
 szarin
 szarka
 szarus
@@ -3980,8 +3960,6 @@ szeszes
 szeszez
 szeszély
 szevasz
-szexel
-szexis
 szezon
 szezám
 szeánsz
@@ -4044,8 +4022,6 @@ szolga
 szolid
 szonda
 szonár
-szopat
-szopik
 szoros
 szoroz
 szorul

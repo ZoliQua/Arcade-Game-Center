@@ -79,11 +79,11 @@ function readSetup(): { variant: Variant; opponent: Opponent } {
   return { variant, opponent };
 }
 
-/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. */
+/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. A disabled button answers nothing. */
 function handlesActivationKeys(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
   if (!el || typeof el.tagName !== 'string') return false;
-  return el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
+  return (el.tagName === 'BUTTON' && !(el as HTMLButtonElement).disabled) || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
 }
 
 /**
@@ -623,7 +623,7 @@ export function DamaGame(props: ArcadeGameProps = {}) {
 
           <section className="arc-panel">
             <h2 className="arc-panel__title">{t('panelSetup')}</h2>
-            <Setup variant={variant} opponent={opponent} onChange={changeSetup} />
+            <Setup variant={variant} opponent={opponent} onChange={changeSetup} disabled={pending !== null} />
             <p className={styles.note}>
               {t(variant === 'hu8' ? (dental ? 'noteHu8Dental' : 'noteHu8') : dental ? 'noteIntl10Dental' : 'noteIntl10')}
             </p>

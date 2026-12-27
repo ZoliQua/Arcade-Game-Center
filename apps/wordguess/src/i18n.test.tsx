@@ -1,6 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyDental, applyLang, gameName, LANGS } from './arcade';
+import { KIT_MESSAGES } from './arcade/i18n';
 import { MARK_KEY, MARK_SYMBOL, MESSAGES } from './i18n';
 import { click, keyButton, pinRandom, renderGame, rowText, stats, typeWord } from './test/wordguess';
 
@@ -34,7 +35,8 @@ describe('Word guess i18n', () => {
 
   it('leaves no English text in hu and de, and keeps every placeholder', () => {
     const en = MESSAGES.en as Record<string, string>;
-    const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+    // Each placeholder is used (a translation may name one fewer times than English does).
+    const vars = (s: string) => [...new Set(s.match(/\{\w+\}/g) ?? [])].sort().join();
     for (const lang of ['hu', 'de'] as const) {
       const m = MESSAGES[lang] as Record<string, string>;
       for (const k of Object.keys(en)) {
@@ -42,6 +44,16 @@ describe('Word guess i18n', () => {
         expect(vars(m[k]!), `${lang}.${k} placeholders`).toBe(vars(en[k]!));
       }
     }
+  });
+
+  it('calls dental mode by the name the kit toggle uses, in every note and rule', () => {
+    for (const lang of LANGS) {
+      const name = KIT_MESSAGES[lang].dental; // e.g. "Fogas mód"
+      const stem = name.replace(/( mode| mód|modus)$/i, ''); // "Fogas", "Zahn", "Dental"
+      expect(MESSAGES[lang].noteDental.toLowerCase(), `${lang}.noteDental`).toContain(name.toLowerCase());
+      expect(MESSAGES[lang].rulesDentalText.toLowerCase(), `${lang}.rulesDentalText`).toContain(stem.toLowerCase());
+    }
+    expect(MESSAGES.hu.noteDental).not.toMatch(/Fogászati mód/);
   });
 
   it('names the game „Szókitaláló” and „Worträtsel”, and never by a commercial name', () => {
@@ -103,7 +115,7 @@ describe('Word guess i18n', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(keyButton('cs')).toBeTruthy();
     expect(stats()).toContain('00:02');
-    expect(stats()).toMatch(/Szavak\s*0/);
+    expect(stats()).toMatch(/Szó\s*0/);
   });
 
   it('switching the language mid-word keeps the typed letters on the card', async () => {
@@ -114,5 +126,18 @@ describe('Word guess i18n', () => {
     await act(async () => {});
     expect(screen.getByRole('dialog', { name: 'Sprache geändert' })).toBeTruthy();
     expect(rowText(0)).toBe('CR');
+  });
+});
+
+describe('stat labels', () => {
+  it('are short enough for the five-column strip on a 375 px phone', () => {
+    // Measured at 11 px capitals: up to 6 narrow letters fit a column at 375 px; keep a margin for narrower phones.
+    for (const lang of LANGS) {
+      for (const key of ['statScore', 'statBest', 'statStreak', 'statTry'] as const) {
+        expect(MESSAGES[lang][key].length, `${lang}.${key}`).toBeLessThanOrEqual(5);
+      }
+    }
+    expect(MESSAGES.de.statBest).not.toBe('Bestwert');
+    expect(MESSAGES.de.statTry).not.toBe('Versuch');
   });
 });

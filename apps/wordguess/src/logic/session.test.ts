@@ -54,6 +54,12 @@ describe('a restored play against the loaded lists', () => {
     expect(playFitsLists(grown, words)).toBe(false);
   });
 
+  it('does not fit once the answer in play left the accepted list', () => {
+    const gone = { ...play, round: { ...play.round, answer: ['q', 'u', 'e', 'e', 'r'] } };
+    expect(isWordGuessSession(JSON.parse(JSON.stringify(toSession(gone, 0))))).toBe(true);
+    expect(playFitsLists(gone, words)).toBe(false);
+  });
+
   it('checks the dental pool of a dental run', () => {
     const dental = { ...play, dental: true, order: [0, 1] };
     expect(playFitsLists(dental, words)).toBe(false);

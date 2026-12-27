@@ -3,6 +3,37 @@
 All notable changes to Arcade-Game-Center. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning: [SemVer](https://semver.org/).
 
+## [3.4.1] — 2026-12-27
+
+### Fixed
+- Kit: on phones (up to 640 px) a long stat label wraps to two lines and its column widens to fit it, instead of being cut
+  off with an ellipsis; the German “best” label is „Rekord” („Bestwert” was cut off at 375 px). Before, 24 labels were cut
+  off at 375 px across the 21 games in English, Hungarian and German (e.g. BESTWERT, LEGNAGYOBB LAP, SEGÍTSÉGEK, MISTAKES);
+  now none. Vendored into every game.
+- Enter now confirms a „Start over?” / new-puzzle / switch card that was opened with the keyboard from a setup or New
+  button (the focused button stayed active and kept the key, so Enter only clicked it again): the buttons are locked while
+  the card waits and a disabled button passes the key on to the card. Checkers, Reversi, Sudoku, Minesweeper, Nonogram,
+  Solitaire, Texas Hold'em (New tournament), Ulti (New session) and Word guess (hard-mode checkbox); Mahjong solitaire
+  already had it in 1.0.1.
+- Reversi 1.0.1: a timed-out hard-AI endgame solve no longer corrupts the search board and the fallback keeps to the time
+  budget; the game-over status shows the result at once; two-player games are recorded from dark's side; German and
+  Hungarian wording; screen readers hear the side names with the disc counts; stat labels fit at 375 px.
+- Mahjong solitaire 1.0.1: a picked hint tile shows its selection and the focus ring; a shuffle that lowers the top layer no
+  longer leaves a tile floating; the score texts state the real maximum (20 points per tile); the „Moves” stat is „Open
+  pairs” and the German best label „Rekord”; the felt runs edge to edge on phones; saves with mismatched tile ids are
+  rejected; wording fixes.
+- Word guess 1.0.1: a per-language blocklist keeps offensive words out of the lists and the demo; the demo guesses only
+  answers and dental words; German ß is shown as ẞ; the language card's „Start new” asks first; the autosave stores the
+  current score; language names in the UI language; a save whose answer is no longer accepted is discarded; „Fogas mód”
+  everywhere; shorter German and Hungarian stat labels.
+- Portal: the Mahjong icon is drawn with outlines only, so it fits both themes.
+
+### Changed
+- Every game is mirrored at its new patch release (vendored kit): Tetris 1.3.3, Snake 2.3.3, 2048 1.3.3, Pac-Man 1.3.3,
+  Gomoku 2.3.3, Tic-Tac-Toe 2.3.3, Breakout 1.2.3, Space Invaders 1.2.3, Connect Four 1.2.5, Nut Sort 1.2.5, Texas Hold'em
+  1.2.5, Minesweeper 1.1.5, Solitaire 1.1.5, Ulti 1.1.3, Snapszer 1.0.3, Checkers 1.0.4, Sudoku 1.0.4, Nonogram 1.0.4,
+  Reversi 1.0.1, Mahjong solitaire 1.0.1, Word guess 1.0.1.
+
 ## [3.4.0] — 2026-12-26
 
 ### Added

@@ -1,0 +1,26 @@
+# Words never accepted, never answers, never shown by the demo: slurs, obscenities, sexual and violent words.
+# This project's own list (MIT). One lowercase NFC word per line; lines starting with # are comments.
+baszik
+cafka
+cickó
+cigány
+csicska
+fosat
+fosik
+gebasz
+kurva
+kéjnő
+köcsög
+leszar
+néger
+pornó
+punci
+pénisz
+pöcsöl
+ringyó
+szajha
+szarik
+szexel
+szexis
+szopat
+szopik

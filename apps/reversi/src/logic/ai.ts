@@ -10,13 +10,17 @@ const HARD_DEPTH = 8;
 /** Exact solve from this many empty squares downward (hard only). */
 const SOLVE_EMPTIES = 12;
 const WIN = 1000;
+/** Minimum time the depth-limited fallback gets after a timed-out endgame solve. */
+const FALLBACK_FLOOR_MS = 8;
 
 /** Squares best-first (corners first, X-squares last): iterating in this order orders moves. */
 const ORDER: number[] = Array.from({ length: 64 }, (_, i) => i).sort((a, b) => WEIGHTS[b] - WEIGHTS[a] || a - b);
 
-class Timeout extends Error {}
+/** @internal exported for tests. */
+export class Timeout extends Error {}
 
-type Clock = { deadline: number; nodes: number };
+/** @internal */
+export type Clock = { deadline: number; nodes: number };
 
 function tick(clock: Clock): void {
   if ((++clock.nodes & 1023) === 0 && performance.now() > clock.deadline) throw new Timeout();
@@ -70,17 +74,22 @@ function negamax(
     const n = flipsInto(b, me, sq, flips);
     b[sq] = me;
     for (let k = 0; k < n; k++) b[flips[k]] = me;
-    const v = -negamax(b, -me, depth - 1, -beta, -alpha, exact, clock);
-    for (let k = 0; k < n; k++) b[flips[k]] = -me;
-    b[sq] = 0;
+    let v: number;
+    try {
+      v = -negamax(b, -me, depth - 1, -beta, -alpha, exact, clock);
+    } finally {
+      // Undo even when a Timeout unwinds through here, so the shared board is never left corrupted.
+      for (let k = 0; k < n; k++) b[flips[k]] = -me;
+      b[sq] = 0;
+    }
     if (v > alpha) alpha = v;
     if (alpha >= beta) break;
   }
   return alpha;
 }
 
-/** Best root move (and its value) searching `moves` in the given order. */
-function searchRoot(
+/** Best root move (and its value) searching `moves` in the given order. @internal exported for tests. */
+export function searchRoot(
   b: RawBoard, me: number, moves: number[], depth: number, exact: boolean, clock: Clock,
 ): { move: number; value: number } {
   let alpha = -Infinity;
@@ -90,9 +99,13 @@ function searchRoot(
     const n = flipsInto(b, me, sq, flips);
     b[sq] = me;
     for (let k = 0; k < n; k++) b[flips[k]] = me;
-    const v = -negamax(b, -me, depth - 1, -Infinity, -alpha, exact, clock);
-    for (let k = 0; k < n; k++) b[flips[k]] = -me;
-    b[sq] = 0;
+    let v: number;
+    try {
+      v = -negamax(b, -me, depth - 1, -Infinity, -alpha, exact, clock);
+    } finally {
+      for (let k = 0; k < n; k++) b[flips[k]] = -me;
+      b[sq] = 0;
+    }
     if (v > alpha) {
       alpha = v;
       best = sq;
@@ -149,8 +162,9 @@ export function chooseMove(state: GameState, difficulty: DuelDifficulty, rng: ()
       return searchRoot(b, me, moves, empties, true, clock).move;
     } catch (e) {
       if (!(e instanceof Timeout)) throw e;
-      // Fall through to the depth-limited search with a fresh slice of time.
-      clock.deadline = performance.now() + budgetMs / 2;
+      // Fall through to the depth-limited search on what is left of the original budget; the small
+      // floor guarantees a sensible shallow answer even when the solve used everything.
+      clock.deadline = Math.max(clock.deadline, performance.now() + FALLBACK_FLOOR_MS);
     }
   }
 

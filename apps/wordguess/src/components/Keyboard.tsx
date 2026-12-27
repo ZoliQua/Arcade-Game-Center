@@ -1,6 +1,6 @@
 import { useMessages } from '../arcade';
 import { MARK_KEY, MARK_SYMBOL, MESSAGES } from '../i18n';
-import type { WordLang } from '../logic/letters';
+import { upper, type WordLang } from '../logic/letters';
 import type { Mark } from '../logic/mark';
 import { BACK, ENTER, LAYOUTS } from './layouts';
 import styles from '../WordGuessGame.module.css';
@@ -46,11 +46,11 @@ export function Keyboard({ lang, marks, disabled = false, onUnit, onEnter, onBac
                 data-unit={key}
                 data-mark={mark}
                 data-len={key.length}
-                aria-label={mark ? t('keyLabel', { unit: key.toUpperCase(), mark: t(MARK_KEY[mark]) }) : key.toUpperCase()}
+                aria-label={mark ? t('keyLabel', { unit: upper(key), mark: t(MARK_KEY[mark]) }) : upper(key)}
                 disabled={disabled}
                 onClick={() => onUnit(key)}
               >
-                {key.toUpperCase()}
+                {upper(key)}
                 {mark && (
                   <span className={styles.mark} aria-hidden="true">
                     {MARK_SYMBOL[mark]}

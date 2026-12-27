@@ -105,6 +105,27 @@ describe('keyboard-only play keeps the card keys', () => {
     expect(document.querySelector('.arc-stats')?.textContent).toMatch(/Moves\s*0/);
   });
 
+  // Enter on a keyboard-focused setup button opens "Start over?"; the next Enter confirms it (no re-click).
+  it('Enter confirms the restart card opened with the keyboard from a setup button', () => {
+    const { container } = render(<ReversiGame />);
+    act(() => void fireEvent.click(button('Easy')));
+    keyActive(' ');
+    act(() => void fireEvent.click(cell(container, 2, 3)));
+    act(() => void vi.advanceTimersByTime(1500));
+    const hard = button('Hard');
+    act(() => hard.focus());
+    // The browser turns Enter on a focused button into a click.
+    act(() => {
+      fireEvent.keyDown(hard, { key: 'Enter' });
+      fireEvent.click(hard);
+    });
+    expect(screen.getByRole('dialog', { name: 'Start over?' })).toBeTruthy();
+    expect((hard as HTMLButtonElement).disabled).toBe(true);
+    keyOn(hard, 'Enter');
+    expect(screen.queryByRole('dialog', { name: 'Start over?' })).toBeNull();
+    expect(document.querySelector('.arc-stats')?.textContent).toMatch(/Moves\s*0/);
+  });
+
   it('a setup button that had keyboard focus and is then clicked gives Space to the card', () => {
     render(<ReversiGame />);
     const hard = button('Hard');

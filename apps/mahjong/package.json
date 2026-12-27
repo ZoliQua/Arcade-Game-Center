@@ -1,6 +1,6 @@
 {
   "name": "@arcade/mahjong",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Type-safe Mahjong Solitaire in React + Vite + TypeScript — clear five tile layouts in matching pairs, shared Zoltan’s Arcade stats. Part of Arcade-Game-Center.",

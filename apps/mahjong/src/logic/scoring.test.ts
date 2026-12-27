@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_SCORE, mahjongScore } from './scoring';
+import { LAYOUTS, layoutById } from './layouts';
+import { BEST_POSSIBLE, MAX_SCORE, mahjongScore, maxScoreFor, PERFECT_POINTS_PER_TILE } from './scoring';
 
 const base = { tiles: 144, pairs: 72, seconds: 360, par: 360, hints: 0, shuffles: 0, cleared: true };
 
@@ -36,5 +37,21 @@ describe('mahjongScore', () => {
 
   it('a smaller board pays proportionally', () => {
     expect(mahjongScore({ tiles: 62, pairs: 31, seconds: 155, par: 155, hints: 0, shuffles: 0, cleared: true })).toBe(310 + 310 + 620);
+  });
+});
+
+describe('maxScoreFor', () => {
+  // Review Focus: the texts state the real maximum, not the 3000 cap.
+  it('is a perfect clear of the layout: 20 points per tile, under the cap', () => {
+    expect(PERFECT_POINTS_PER_TILE).toBe(20);
+    for (const l of LAYOUTS) {
+      const perfect = mahjongScore({ tiles: l.slots.length, pairs: l.slots.length / 2, seconds: 1, par: l.par, hints: 0, shuffles: 0, cleared: true });
+      expect(maxScoreFor(l.slots.length), l.id).toBe(perfect);
+      expect(perfect).toBeLessThanOrEqual(MAX_SCORE);
+    }
+    expect(maxScoreFor(layoutById('turtle').slots.length)).toBe(2880);
+    expect(maxScoreFor(layoutById('pyramid').slots.length)).toBe(2880);
+    expect(maxScoreFor(layoutById('bridge').slots.length)).toBe(1280);
+    expect(BEST_POSSIBLE).toBe(2880);
   });
 });

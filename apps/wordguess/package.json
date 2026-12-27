@@ -1,6 +1,6 @@
 {
   "name": "@arcade/wordguess",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Type-safe five-letter word guessing game in React + Vite + TypeScript — English, Hungarian and German, shared Zoltan’s Arcade stats. Part of Arcade-Game-Center.",
