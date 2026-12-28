@@ -412,8 +412,10 @@ export function ReversiGame(props: ArcadeGameProps = {}) {
   };
 
   // The line under the board: at game over it names the result at once (the card follows a moment later),
-  // so a pass banner of the previous move never lingers over a finished game.
-  const notice = over ? (resultCard()?.title ?? '') : banner ? t('passBanner', { side: t(SIDE_KEY[banner.side]) }) : '';
+  // so a pass banner of the previous move never lingers over a finished game. Only the pass banner is a live
+  // region: the result card announces the result, so screen readers hear it once.
+  const passNotice = !over && banner ? t('passBanner', { side: t(SIDE_KEY[banner.side]) }) : '';
+  const resultNotice = over ? (resultCard()?.title ?? '') : '';
 
   let overlay: { title: string; message: string; actions: OverlayAction[] } | null = null;
   if (pending) {
@@ -533,8 +535,11 @@ export function ReversiGame(props: ArcadeGameProps = {}) {
             />
             {overlay && <GameOverlay {...overlay} />}
           </div>
-          <p className={styles.notice} role="status" aria-live="polite" data-testid="reversi-pass">
-            {notice}
+          <p className={styles.notice} data-testid="reversi-pass">
+            <span role="status" aria-live="polite" data-testid="reversi-live">
+              {passNotice}
+            </span>
+            {resultNotice && <span data-testid="reversi-result-line">{resultNotice}</span>}
           </p>
         </div>
 

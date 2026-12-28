@@ -147,6 +147,14 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
   const [newBest, setNewBest] = useState(false);
   const anchor = useRef<{ x: number; y: number; z: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  // The control that opened "Start over?" is disabled while the card waits, so its focus would drop to the page:
+  // the card's confirm button takes it, and Cancel gives it back to that control.
+  const confirmFocus = useRef<{ trigger: HTMLElement | null; moved: boolean; restore: boolean }>({ trigger: null, moved: false, restore: false });
+  const askConfirm = useCallback((p: Pending) => {
+    const active = document.activeElement;
+    confirmFocus.current = { trigger: active instanceof HTMLElement && active !== document.body ? active : null, moved: false, restore: false };
+    setPending(p);
+  }, []);
   const immersive = useImmersive(rootRef);
 
   const layout = layoutById(play.layoutId);
@@ -232,9 +240,9 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
   }, [start, play.layoutId]);
 
   const requestNew = useCallback(() => {
-    if (inProgress && progress) setPending('restart');
+    if (inProgress && progress) askConfirm('restart');
     else newGame();
-  }, [inProgress, progress, newGame]);
+  }, [inProgress, progress, newGame, askConfirm]);
 
   const applyLayout = useCallback(
     (id: LayoutId) => {
@@ -247,10 +255,10 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
 
   const changeLayout = useCallback(
     (id: LayoutId) => {
-      if (inProgress && progress) setPending({ layout: id });
+      if (inProgress && progress) askConfirm({ layout: id });
       else applyLayout(id);
     },
-    [inProgress, progress, applyLayout],
+    [inProgress, progress, applyLayout, askConfirm],
   );
 
   const confirmPending = useCallback(() => {
@@ -258,7 +266,31 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
     if (pending === 'restart') newGame();
     else applyLayout(pending.layout);
   }, [pending, newGame, applyLayout]);
-  const cancelPending = useCallback(() => setPending(null), []);
+
+  const cancelPending = useCallback(() => {
+    confirmFocus.current.restore = true;
+    setPending(null);
+  }, []);
+  const pendingOpen = pending !== null;
+  useEffect(() => {
+    const cf = confirmFocus.current;
+    if (pendingOpen) {
+      const active = document.activeElement as HTMLElement | null;
+      const dropped = !active || active === document.body || (active as HTMLButtonElement).disabled === true;
+      if (!dropped) return;
+      const yes = rootRef.current?.querySelector<HTMLButtonElement>('.arc-overlay .arc-btn--primary');
+      if (yes) {
+        yes.focus();
+        cf.moved = true;
+      }
+      return;
+    }
+    const { trigger, moved, restore } = cf;
+    cf.trigger = null;
+    cf.moved = false;
+    cf.restore = false;
+    if (moved && restore && trigger?.isConnected && !(trigger as HTMLButtonElement).disabled) trigger.focus();
+  }, [pendingOpen]);
 
   const toggleShowFree = useCallback(
     (on: boolean) => {

@@ -115,7 +115,7 @@ describe('Word guess i18n', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(keyButton('cs')).toBeTruthy();
     expect(stats()).toContain('00:02');
-    expect(stats()).toMatch(/Szó\s*0/);
+    expect(stats()).toMatch(/Széria\s*0/);
   });
 
   it('switching the language mid-word keeps the typed letters on the card', async () => {
@@ -131,12 +131,16 @@ describe('Word guess i18n', () => {
 
 describe('stat labels', () => {
   it('are short enough for the five-column strip on a 375 px phone', () => {
-    // Measured at 11 px capitals: up to 6 narrow letters fit a column at 375 px; keep a margin for narrower phones.
+    // Labels are single words; the kit lets a column grow to its longest word on phones, so keep them at
+    // six letters or fewer (checked unclipped in the portal at 375 and 320 px in en/hu/de).
     for (const lang of LANGS) {
       for (const key of ['statScore', 'statBest', 'statStreak', 'statTry'] as const) {
-        expect(MESSAGES[lang][key].length, `${lang}.${key}`).toBeLessThanOrEqual(5);
+        expect(MESSAGES[lang][key], `${lang}.${key}`).not.toMatch(/\s|\./);
+        expect(MESSAGES[lang][key].length, `${lang}.${key}`).toBeLessThanOrEqual(6);
       }
     }
+    expect(MESSAGES.de.statScore).toBe('Punkte');
+    expect(MESSAGES.hu.statStreak).toBe('Széria');
     expect(MESSAGES.de.statBest).not.toBe('Bestwert');
     expect(MESSAGES.de.statTry).not.toBe('Versuch');
   });

@@ -3,7 +3,7 @@
 All notable changes to Arcade-Game-Center. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning: [SemVer](https://semver.org/).
 
-## [3.4.1] — 2026-12-27
+## [3.4.1] — 2026-12-28
 
 ### Fixed
 - Kit: on phones (up to 640 px) a long stat label wraps to two lines and its column widens to fit it, instead of being cut
@@ -17,15 +17,21 @@ versioning: [SemVer](https://semver.org/).
   already had it in 1.0.1.
 - Reversi 1.0.1: a timed-out hard-AI endgame solve no longer corrupts the search board and the fallback keeps to the time
   budget; the game-over status shows the result at once; two-player games are recorded from dark's side; German and
-  Hungarian wording; screen readers hear the side names with the disc counts; stat labels fit at 375 px.
+  Hungarian wording; screen readers hear the side names with the disc counts; stat labels fit at 375 px; the result is
+  announced once (by the result card; the line under the board is no longer a live region for it).
 - Mahjong solitaire 1.0.1: a picked hint tile shows its selection and the focus ring; a shuffle that lowers the top layer no
   longer leaves a tile floating; the score texts state the real maximum (20 points per tile); the „Moves” stat is „Open
   pairs” and the German best label „Rekord”; the felt runs edge to edge on phones; saves with mismatched tile ids are
-  rejected; wording fixes.
+  rejected; wording fixes; the „Start over?” card takes the focus when the (locked) layout or New game button opens it and
+  gives it back on Cancel; the German result texts say „Rekord” as the stat does.
 - Word guess 1.0.1: a per-language blocklist keeps offensive words out of the lists and the demo; the demo guesses only
   answers and dental words; German ß is shown as ẞ; the language card's „Start new” asks first; the autosave stores the
   current score; language names in the UI language; a save whose answer is no longer accepted is discarded; „Fogas mód”
-  everywhere; shorter German and Hungarian stat labels.
+  everywhere; shorter German and Hungarian stat labels (de Punkte / Beste / Serie / Tipp, hu Pont / Csúcs / Széria / Próba),
+  and the READMEs list them.
+- 2048 1.3.3: the Hungarian max-tile label is „Max. lap”, so the phone stat strip fits at 320 px; German texts say „Rekord”.
+- Gomoku 2.3.3: on phones the Streak value is the short „0 ★0” instead of a cut-off „0 · best 0” (screen readers keep the
+  full wording); German texts say „Rekord”.
 - Portal: the Mahjong icon is drawn with outlines only, so it fits both themes.
 
 ### Changed

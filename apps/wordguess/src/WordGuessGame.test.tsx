@@ -382,7 +382,7 @@ describe('Word Guess after the UI language changed', () => {
     wait(900);
     click('Következő szó');
     expect(keyButton('cs')).toBeTruthy(); // Hungarian from here on
-    expect(stats()).toMatch(/Szó\s*3/); // the streak went on
+    expect(stats()).toMatch(/Széria\s*3/); // the streak went on
     expect(stats()).toMatch(/Pont\s*\d+/);
   });
 
@@ -393,10 +393,10 @@ describe('Word Guess after the UI language changed', () => {
     click('Új menet: magyar');
     expect(screen.getByRole('dialog', { name: 'Újrakezded?' })).toBeTruthy();
     expect(keyButton('q')).toBeTruthy(); // nothing changed yet
-    expect(stats()).toMatch(/Szó\s*2/);
+    expect(stats()).toMatch(/Széria\s*2/);
     click('Folytatom');
     expect(screen.getByRole('dialog', { name: 'Nyelvváltás' })).toBeTruthy();
-    expect(stats()).toMatch(/Szó\s*2/);
+    expect(stats()).toMatch(/Széria\s*2/);
   });
 
   it('start new, once confirmed, begins a fresh run in the UI language', async () => {
@@ -407,7 +407,7 @@ describe('Word Guess after the UI language changed', () => {
     click('Újrakezdem');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(keyButton('cs')).toBeTruthy();
-    expect(stats()).toMatch(/Szó\s*0/);
+    expect(stats()).toMatch(/Széria\s*0/);
     expect(rowText(0)).toBe('');
   });
 
@@ -434,7 +434,7 @@ describe('Word Guess after the UI language changed', () => {
     await act(async () => {}); // the Hungarian lists load
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(keyButton('cs')).toBeTruthy();
-    expect(stats()).toMatch(/Szó\s*3/);
+    expect(stats()).toMatch(/Széria\s*3/);
   });
 });
 

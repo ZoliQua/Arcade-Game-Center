@@ -88,6 +88,21 @@ const resultTitle = (state: GameState, t: T, dental: boolean): string => {
   return t(state.winner === state.humanStone ? 'youWin' : 'aiWins');
 };
 
+/**
+ * The streak and the best streak. Phones show the short "0 ★3" (the full "0 · best 3" was cut off in its column);
+ * screen readers always get the full wording.
+ */
+function StreakValue({ n, best, full }: { n: string; best: string; full: string }) {
+  return (
+    <span title={full} data-testid="gomoku-streak">
+      <span className={styles.streakFull}>{full}</span>
+      <span className={styles.streakShort} aria-hidden="true">
+        {n} <span className={styles.streakBest}>★{best}</span>
+      </span>
+    </span>
+  );
+}
+
 export function GomokuGame(props: ArcadeGameProps = {}) {
   const { embedded = false } = props;
   const t = useMessages(MESSAGES);
@@ -349,7 +364,7 @@ export function GomokuGame(props: ArcadeGameProps = {}) {
           { label: t('points'), value: num(state.points) },
           { label: k('best'), value: num(best), highlight: newBest },
           { label: record.label, value: record.value },
-          { label: t('streak'), value: t('streakValue', { n: num(state.currentStreak), best: num(state.bestStreaks[state.mode]) }) },
+          { label: t('streak'), value: <StreakValue n={num(state.currentStreak)} best={num(state.bestStreaks[state.mode])} full={t('streakValue', { n: num(state.currentStreak), best: num(state.bestStreaks[state.mode]) })} /> },
           { label: k('time'), value: formatClock(seconds) },
         ]}
       />

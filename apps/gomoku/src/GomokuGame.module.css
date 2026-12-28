@@ -101,3 +101,25 @@
     justify-self: stretch;
   }
 }
+
+/* The streak value: the full "0 · best 3" on wide screens, the short "0 ★3" on phones (the full text stays for screen readers). */
+.streakShort {
+  display: none;
+}
+.streakBest {
+  font-size: 0.85em;
+  color: var(--text-mute);
+}
+@media (max-width: 640px) {
+  .streakFull {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .streakShort {
+    display: inline;
+  }
+}

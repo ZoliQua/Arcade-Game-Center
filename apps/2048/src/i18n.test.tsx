@@ -29,6 +29,15 @@ describe('2048 translations', () => {
     }
   });
 
+  // Review Polish: "Legnagyobb lap" made the stat strip 21 px wider than its box on a 320 px phone.
+  it('keeps the max-tile label to short words, so the phone stat strip fits at 320 px', () => {
+    expect(MESSAGES.hu.maxTile).toBe('Max. lap');
+    for (const lang of LANGS) {
+      for (const word of MESSAGES[lang].maxTile.split(' ')) expect(word.length, `${lang}: ${word}`).toBeLessThanOrEqual(7);
+    }
+    expect(MESSAGES.de.gameOverMessage).not.toMatch(/Bestwert/);
+  });
+
   it('shows the German controls and overlay (2048 has no start overlay: it is playable at once)', () => {
     applyLang('de');
     render(<Game2048 />);

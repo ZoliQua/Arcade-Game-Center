@@ -203,3 +203,19 @@ describe('<GomokuDemo />', () => {
     expect(container.querySelectorAll('.dot').length).toBe(0);
   });
 });
+
+// Review Polish: "0 · best 0" was cut off in its stat column on phones.
+describe('streak stat', () => {
+  it('keeps the full wording for screen readers and has a short form for phones', () => {
+    seed(aboutToWin('easy', { currentStreak: 2, bestStreaks: { ...createInitialState().bestStreaks, easy: 5 } }));
+    render(<GomokuGame />);
+    const value = screen.getByTestId('gomoku-streak');
+    expect(value.getAttribute('title')).toBe('2 · best 5');
+    const [full, short] = [...value.children] as HTMLElement[];
+    expect(full!.textContent).toBe('2 · best 5');
+    expect(full!.getAttribute('aria-hidden')).toBeNull();
+    expect(short!.getAttribute('aria-hidden')).toBe('true');
+    expect(short!.textContent).toBe('2 ★5');
+    expect(short!.textContent!.length).toBeLessThanOrEqual(5);
+  });
+});

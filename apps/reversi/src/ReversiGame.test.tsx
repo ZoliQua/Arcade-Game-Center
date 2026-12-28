@@ -299,6 +299,30 @@ describe('Reversi game over', () => {
     expect(banner()).toMatch(/^(Dark|Light) wins!$/);
   });
 
+  // Review Polish: the status line and then the result card both announced the result.
+  it('announces the result once: through the card, not the status line', () => {
+    const { state, first, second } = passThenEndFixture();
+    saveGame('pvp', 'dark', state);
+    const { container } = render(<ReversiGame />);
+    click('Resume');
+    tap(cell(container, Math.floor(first / 8), first % 8));
+    const live = screen.getByTestId('reversi-live');
+    expect(live.getAttribute('aria-live')).toBe('polite');
+    expect(live.textContent).toMatch(/passes: no legal move\./); // the pass banner is still announced
+    act(() => void vi.advanceTimersByTime(300));
+    tap(cell(container, Math.floor(second / 8), second % 8));
+    const line = screen.getByTestId('reversi-result-line');
+    expect(line.textContent).toMatch(/^(Dark|Light) wins!$/);
+    expect(line.closest('[aria-live], [role="status"], [role="alert"]')).toBeNull();
+    expect(live.textContent).toBe('');
+    act(() => void vi.advanceTimersByTime(5000));
+    const card = screen.getByRole('dialog', { name: line.textContent! });
+    expect(card.getAttribute('aria-live')).toBe('polite');
+    // The result is in exactly one live region.
+    const announcing = [...document.querySelectorAll('[aria-live]')].filter((el) => el.textContent?.includes(line.textContent!));
+    expect(announcing).toEqual([card]);
+  });
+
   it('records a two-player game from the first player, whatever colour was left over', () => {
     for (const leftover of ['dark', 'light'] as const) {
       cleanup();

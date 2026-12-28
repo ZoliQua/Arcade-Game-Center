@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyLang } from './arcade';
 import { MahjongGame } from './MahjongGame';
@@ -164,5 +164,53 @@ describe('keys do not leak', () => {
     act(() => void fireEvent.keyDown(input, { key: ' ' }));
     expect(screen.getByRole('dialog', { name: 'Mahjong Solitaire' })).toBeTruthy();
     input.remove();
+  });
+});
+
+// Review Polish: the layout button that opens "Start over?" is disabled, so its focus fell to the page.
+describe('focus around the "Start over?" card', () => {
+  const playOnePair = (container: HTMLElement) => {
+    keyActive(' ');
+    const [a, b] = freePairInDom(container);
+    act(() => void fireEvent.click(a));
+    act(() => void fireEvent.click(b));
+  };
+
+  it('moves into the card when it opens from a layout button and returns to that button on Cancel', () => {
+    const { container } = render(<MahjongGame />);
+    playOnePair(container);
+    const cross = button(/Cross/);
+    act(() => cross.focus());
+    act(() => {
+      fireEvent.keyDown(cross, { key: 'Enter' });
+      fireEvent.click(cross);
+    });
+    const card = screen.getByRole('dialog', { name: 'Start over?' });
+    expect(document.activeElement).toBe(within(card).getByRole('button', { name: /Start over/ }));
+    act(() => void fireEvent.click(within(card).getByRole('button', { name: /Keep playing/ })));
+    expect(screen.queryByRole('dialog', { name: 'Start over?' })).toBeNull();
+    expect(document.activeElement).toBe(cross);
+  });
+
+  it('Esc also gives the focus back to New game', () => {
+    const { container } = render(<MahjongGame />);
+    playOnePair(container);
+    const newGame = button('New game');
+    mouseClick(newGame);
+    const card = screen.getByRole('dialog', { name: 'Start over?' });
+    expect(document.activeElement).toBe(within(card).getByRole('button', { name: /Start over/ }));
+    keyActive('Escape');
+    expect(screen.queryByRole('dialog', { name: 'Start over?' })).toBeNull();
+    expect(document.activeElement).toBe(newGame);
+  });
+
+  it('leaves the focus on a tile when R opens the card from the board', () => {
+    const { container } = render(<MahjongGame />);
+    playOnePair(container);
+    keyActive('ArrowRight');
+    const tile = document.activeElement;
+    keyActive('r');
+    expect(screen.getByRole('dialog', { name: 'Start over?' })).toBeTruthy();
+    expect(document.activeElement).toBe(tile);
   });
 });

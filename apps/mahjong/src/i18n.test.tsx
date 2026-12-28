@@ -88,3 +88,15 @@ describe('Mahjong i18n', () => {
     expect(labels.some((l) => /^(Északi|Keleti|Déli|Nyugati) szél, /.test(l))).toBe(true);
   });
 });
+
+describe('German best wording', () => {
+  // Review Polish: the stat says "Rekord", so the result card and the rules do too.
+  it('calls the best score "Rekord" everywhere', () => {
+    const de = MESSAGES.de as Record<string, string>;
+    expect(de.statBest).toBe('Rekord');
+    for (const key of ['resultRanked', 'resultRankedBest', 'rulesScoreCap']) {
+      expect(de[key], key).toMatch(/Rekord/);
+      expect(de[key], key).not.toMatch(/Bestwert/);
+    }
+  });
+});
