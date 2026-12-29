@@ -41,6 +41,9 @@ const REPOS = {
   reversi: { dir: 'Reversi-Game', name: 'Reversi' },
   mahjong: { dir: 'Mahjong-Solitaire-Game', name: 'Mahjong Solitaire' },
   wordguess: { dir: 'Word-Guess-Game', name: 'Word Guess' },
+  mill: { dir: 'Mill-Game', name: 'Mill' },
+  dicepoker: { dir: 'Dice-Poker-Game', name: 'Dice Poker' },
+  missiledefense: { dir: 'Missile-Defense-Game', name: 'Missile Defence' },
   center: { dir: 'Arcade-Game-Center', name: 'Arcade-Game-Center', monorepo: true },
 };
 

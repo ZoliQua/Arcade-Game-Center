@@ -193,6 +193,30 @@ describe('registry and format', () => {
     expect(gameInfo('wordguess').tag).toBe('Word');
   });
 
+  it('registers Mill, Dice poker and Missile defence with taglines and accent colours in both themes', () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/arcade.css'), 'utf8');
+    const [dark, light] = css.split(/\[data-theme=['"]?light['"]?\]/);
+    const ids = ARCADE_GAMES.map((g) => g.id);
+    for (const id of ['mill', 'dicepoker', 'missiledefense'] as const) {
+      expect(ids).toContain(id);
+      const g = ARCADE_GAMES.find((x) => x.id === id)!;
+      for (const l of LANGS) expect(gameTagline(id, l).trim().length).toBeGreaterThan(10);
+      expect(dark).toContain(`${g.colorVar}:`);
+      expect(light).toContain(`${g.colorVar}:`);
+      expect(g.repo).toMatch(/^https:\/\/github\.com\/ZoliQua\/.+-Game$/);
+    }
+    expect(gameName('mill', 'hu')).toBe('Malom');
+    expect(gameName('mill', 'de')).toBe('Mühle');
+    expect(gameName('dicepoker', 'hu')).toBe('Kockapóker');
+    expect(gameName('dicepoker', 'de')).toBe('Würfelpoker');
+    expect(gameName('missiledefense', 'en')).toBe('Missile Defence');
+    expect(gameName('missiledefense', 'hu')).toBe('Rakétavédelem');
+    expect(gameName('missiledefense', 'de')).toBe('Raketenabwehr');
+    expect(gameInfo('mill').tag).toBe('Strategy');
+    expect(gameInfo('dicepoker').tag).toBe('Dice');
+    expect(gameInfo('missiledefense').tag).toBe('Shooter');
+  });
+
   it('formats numbers with the locale grouping', () => {
     expect(formatNumber(1234567, 'en')).toBe('1,234,567');
     expect(formatNumber(1234567, 'de')).toBe('1.234.567');
