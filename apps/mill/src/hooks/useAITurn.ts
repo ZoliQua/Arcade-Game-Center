@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type Dispatch } from 'react';
+import { useEffect, useRef, useState, type Dispatch } from 'react';
 import { chooseAction, chooseRemoval } from '../logic/ai';
 import { removable } from '../logic/game';
 import { aiSide, isAI, type Play, type PlayAction } from '../logic/play';
@@ -32,14 +32,19 @@ export function useAITurn(
 
   const removing = aiToMove && game.pendingRemoval && isAI(opponent);
   // The piece to take, fixed once per position: the removal planned with the move, or a fresh search for a
-  // restored game. The timer below takes exactly this piece, so what the board marks is what disappears.
-  // chooseRemoval runs in this useMemo once per position, not on every render.
-  const target = useMemo(() => {
-    if (!removing || !isAI(opponent)) return null;
+  // restored game. The search runs in this effect, never during render (it can take a few hundred ms), and
+  // the result is kept in state with its revision, so the timer below takes exactly the piece the board marks.
+  const [chosen, setChosen] = useState<{ rev: number; point: number } | null>(null);
+  useEffect(() => {
+    if (!removing || !isAI(opponent)) return;
     const plan = planned.current;
-    if (plan && plan.rev === rev && removable(game).includes(plan.point)) return plan.point;
-    return chooseRemoval(game, opponent, seededRng((seed.current + rev * 7919) >>> 0));
+    const point =
+      plan && plan.rev === rev && removable(game).includes(plan.point)
+        ? plan.point
+        : chooseRemoval(game, opponent, seededRng((seed.current + rev * 7919) >>> 0));
+    setChosen({ rev, point });
   }, [removing, game, opponent, rev]);
+  const target = removing && chosen !== null && chosen.rev === rev ? chosen.point : null;
 
   useEffect(() => {
     if (!aiToMove || !isAI(opponent)) return;

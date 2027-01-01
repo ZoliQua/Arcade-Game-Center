@@ -7,6 +7,19 @@ import { millScore } from './logic/scoring';
 import { SESSION_SCHEMA } from './logic/session';
 import { aiMillFixture, aiToMoveFixture, humanRemovalFixture, key, lastMoveFixture, point, saveGame } from './test/mill';
 
+/** Calls of chooseRemoval made while React was rendering (its stack runs through a hook's render phase). */
+const searchedInRender = vi.hoisted(() => [] as string[]);
+vi.mock('./logic/ai', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./logic/ai')>();
+  return {
+    ...real,
+    chooseRemoval: (...args: Parameters<typeof real.chooseRemoval>) => {
+      if (/renderWithHooks|mountMemo|updateMemo/.test(new Error().stack ?? '')) searchedInRender.push('render');
+      return real.chooseRemoval(...args);
+    },
+  };
+});
+
 beforeEach(() => {
   localStorage.clear();
   applyLang('en', { silent: true });
@@ -309,6 +322,23 @@ describe('Mill saved games', () => {
     advance(5000);
     expect(pieces(container, 'light')).toBe(2);
     expect(stats()).toMatch(/Your turn/);
+  });
+
+  it('a restored AI removal is searched outside render, and the marked piece is the one that goes', () => {
+    const fixture = aiMillFixture();
+    const pendingState = { ...fixture, board: fixture.board.map((c, i) => (i === 10 ? 'dark' : c)) as typeof fixture.board, inHand: { light: 6, dark: 6 }, pendingRemoval: true, millLine: [8, 9, 10] as [number, number, number] };
+    saveGame('medium', 'light', pendingState);
+    const { container } = render(<MillGame />);
+    searchedInRender.length = 0;
+    click('Resume');
+    expect(searchedInRender).toEqual([]);
+    const marked = container.querySelectorAll<HTMLElement>('[data-removable]');
+    expect(marked).toHaveLength(1);
+    const target = Number(marked[0]!.dataset.point);
+    expect(point(container, target).dataset.piece).toBe('light');
+    advance(5000);
+    expect(point(container, target).dataset.piece).toBeUndefined();
+    expect(pieces(container, 'light')).toBe(2);
   });
 
   it('autosaves after the first move and drops the save on a fresh game', () => {

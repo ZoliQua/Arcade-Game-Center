@@ -83,6 +83,14 @@ describe('<MissileDefenseGame />', () => {
     expect(live().textContent).toBe('');
   });
 
+  it('a tap below the aim line with no ammo left says "No ammo", not "Too low"', () => {
+    saveRun(noAmmoFixture());
+    render(<MissileDefenseGame />);
+    cardClick('Resume');
+    tapField(150, MIN_AIM_Y + 10);
+    expect(live().textContent).toBe('No ammo');
+  });
+
   it('a tap below the aim line says "Too low"', () => {
     render(<MissileDefenseGame />);
     cardClick('Start');

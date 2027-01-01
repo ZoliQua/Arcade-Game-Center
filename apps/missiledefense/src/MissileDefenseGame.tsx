@@ -308,7 +308,11 @@ export function MissileDefenseGame(props: ArcadeGameProps = {}) {
       if (!canFire()) return;
       const r = fire(liveRef.current, x, y, site);
       if (r.fired) commit(r.state);
-      else setNotice((n) => ({ text: t(y > MIN_AIM_Y ? 'tooLow' : 'noAmmo'), id: (n?.id ?? 0) + 1 }));
+      else {
+        // Out of ammo wins over a low tap: refilling is not something the player can fix by aiming higher.
+        const outOfAmmo = liveRef.current.ammo.every((a) => a <= 0);
+        setNotice((n) => ({ text: t(!outOfAmmo && y > MIN_AIM_Y ? 'tooLow' : 'noAmmo'), id: (n?.id ?? 0) + 1 }));
+      }
     },
     [commit, t],
   );
