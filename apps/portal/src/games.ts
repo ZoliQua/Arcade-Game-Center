@@ -21,6 +21,9 @@ import { NonogramDemo, NonogramGame } from '@arcade/nonogram';
 import { ReversiDemo, ReversiGame } from '@arcade/reversi';
 import { MahjongDemo, MahjongGame } from '@arcade/mahjong';
 import { WordGuessDemo, WordGuessGame } from '@arcade/wordguess';
+import { MillDemo, MillGame } from '@arcade/mill';
+import { DicePokerDemo, DicePokerGame } from '@arcade/dicepoker';
+import { MissileDefenseDemo, MissileDefenseGame } from '@arcade/missiledefense';
 
 export type GameModule = {
   Game: ComponentType<ArcadeGameProps>;
@@ -50,4 +53,7 @@ export const GAME_MODULES: Record<ArcadeGameId, GameModule> = {
   reversi: { Game: ReversiGame, Demo: ReversiDemo },
   mahjong: { Game: MahjongGame, Demo: MahjongDemo },
   wordguess: { Game: WordGuessGame, Demo: WordGuessDemo },
+  mill: { Game: MillGame, Demo: MillDemo },
+  dicepoker: { Game: DicePokerGame, Demo: DicePokerDemo },
+  missiledefense: { Game: MissileDefenseGame, Demo: MissileDefenseDemo },
 };

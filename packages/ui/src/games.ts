@@ -5,11 +5,14 @@ import {
   IconBreakout,
   IconConnectFour,
   IconDama,
+  IconDicepoker,
   IconGomoku,
   IconInvaders,
   IconHoldem,
   IconMahjong,
+  IconMill,
   IconMinesweeper,
+  IconMissiledefense,
   IconNonogram,
   IconNutSort,
   IconPacman,
@@ -48,6 +51,9 @@ export const GAME_ICONS: Record<ArcadeGameId, IconCmp> = {
   reversi: IconReversi,
   mahjong: IconMahjong,
   wordguess: IconWordguess,
+  mill: IconMill,
+  dicepoker: IconDicepoker,
+  missiledefense: IconMissiledefense,
 };
 
 export type PortalGame = ArcadeGameInfo & { Icon: IconCmp; color: string };
@@ -59,5 +65,5 @@ export const GAMES: PortalGame[] = ARCADE_GAMES.map((g) => ({
   color: `var(${g.colorVar})`,
 }));
 
-export const APP_VERSION = '3.4';
+export const APP_VERSION = '3.5';
 

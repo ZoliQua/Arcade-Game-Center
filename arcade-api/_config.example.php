@@ -58,6 +58,9 @@ return [
         'reversi'     => 1500,  // hard 64–0 win: the arcade cap
         'mahjong'     => 3000,  // game-wide cap of the Mahjong score (cleared board, pairs minus penalties)
         'wordguess'   => 5000,  // run-wide cap of the Word guess score (streak-scored words, 120 per first-try word, ×3 at the streak)
+        'mill'        => 1500,  // hard win keeping all nine pieces: 500 × 2 × 1.5, the arcade cap
+        'dicepoker'   => 1000,  // vs the AI: sheet total (max 315) + win bonus (hard +300), capped at 1000
+        'missiledefense' => 999999, // endless waves, multiplier up to ×6: the arcade cap
         // Duel games score one round with duelRoundScore(): max 2 × 500.
         'gomoku'    => 1000,
         'tictactoe' => 1000,

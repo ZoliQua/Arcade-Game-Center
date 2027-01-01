@@ -1,0 +1,103 @@
+/* The landing-page card is 16 : 10: the demo is a size container; dice on top, the sheet in two columns below. */
+.demo {
+  container-type: size;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 2cqh;
+  place-items: center;
+  padding: 3cqh 3cqw;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.dice {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.4cqw;
+  padding: 3cqh 3cqw;
+  border-radius: 10px;
+  background: #1f5a3c;
+  border: 2px solid #134029;
+  min-height: 0;
+}
+
+.demo[data-dental='true'] .dice {
+  background: #2a7f8f;
+  border-color: #1f5560;
+}
+
+.die {
+  width: min(11cqw, 24cqh);
+  aspect-ratio: 1;
+  transition: transform 0.2s;
+  --die: #fbf8ef;
+  --pip: #1b1410;
+}
+
+.demo[data-dental='true'] .die {
+  --die: #e6f4f7;
+}
+
+.die[data-held] {
+  transform: translateY(-14%);
+}
+
+.die svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.die :global(.dp-die-face) {
+  fill: var(--die);
+  stroke: #3b2f1c;
+  stroke-width: 3;
+}
+
+.die[data-held] :global(.dp-die-face) {
+  stroke: #1b1410;
+  stroke-width: 8;
+}
+
+.die :global(.dp-die-pip) {
+  fill: var(--pip);
+}
+
+.die :global(.dp-die-tooth) {
+  fill: #fff;
+  stroke: #1f5560;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.sheet {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, auto);
+  gap: 0.6cqh 3cqw;
+  width: 100%;
+  font-size: clamp(8px, 4.4cqh, 14px);
+  font-variant-numeric: tabular-nums;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px dashed rgba(128, 128, 128, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.row[data-filled] {
+  border-style: solid;
+  background: rgba(128, 128, 128, 0.18);
+  font-weight: 700;
+}
+
+.row[data-total] {
+  border-color: currentColor;
+  font-weight: 700;
+}

@@ -29,6 +29,9 @@ describe('portal messages', () => {
     expect(tagLabel('Word', 'en')).toBe('Word');
     expect(tagLabel('Word', 'hu')).toBe('Szójáték');
     expect(tagLabel('Word', 'de')).toBe('Wortspiel');
+    expect(tagLabel('Dice', 'en')).toBe('Dice');
+    expect(tagLabel('Dice', 'hu')).toBe('Kocka');
+    expect(tagLabel('Dice', 'de')).toBe('Würfel');
     expect(tagLabel('Racing', 'hu')).toBe('Racing');
   });
 });

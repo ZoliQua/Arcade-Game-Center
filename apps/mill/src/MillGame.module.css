@@ -1,0 +1,341 @@
+.game {
+  max-width: 960px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(240px, 290px);
+  gap: 18px;
+  align-items: start;
+  justify-content: center;
+}
+
+.boardCol {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  min-width: 0;
+}
+
+.boardWrap {
+  position: relative;
+  width: min(100%, 560px);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.buttons,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.buttons > * {
+  flex: 1;
+}
+
+.tools {
+  margin-top: 8px;
+}
+
+.settings {
+  display: grid;
+  gap: 8px;
+}
+
+.save {
+  margin-top: 10px;
+  min-height: 16px;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+/* The mill / removal notice is text; it keeps its line so the board does not jump. */
+.notice {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+}
+
+/* ── Stat panel piece counts ───────────────────────────────── */
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.countIcon {
+  width: 0.95em;
+  height: 0.95em;
+  flex: none;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sep {
+  margin: 0 1px;
+}
+
+/* The five tiles share one row on a phone: keep the counts inside their tile. */
+@media (max-width: 480px) {
+  .count {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ── Board ─────────────────────────────────────────────────── */
+.board {
+  --wood: #d8b77c;
+  --line: #4a3218;
+  --mark: #ffd23f;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 3px solid var(--line);
+  border-radius: 8px;
+  background: var(--wood);
+  box-sizing: border-box;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lines rect,
+.lines line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.07;
+  stroke-linecap: round;
+}
+
+/* A new mill: a thick bar with a dark casing, drawn across its three points. */
+.lines .millCasing {
+  stroke: #1b1410;
+  stroke-width: 0.32;
+}
+
+.lines .millStroke {
+  stroke: var(--mark);
+  stroke-width: 0.18;
+  stroke-dasharray: 0.35 0.12;
+}
+
+/* Dental mode: a clinic-blue board; the pieces change shape too (teeth), so this is only a skin. */
+.board[data-dental='true'] {
+  --wood: #bfe3ea;
+  --line: #1f5560;
+}
+
+/* Every point is a button one lattice cell wide: at least 44 px on a 375 px screen. */
+.point {
+  position: absolute;
+  width: calc(100% / 7);
+  height: calc(100% / 7);
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: default;
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 1;
+}
+
+/* An empty point: a small knot on the line. */
+.point:not([data-piece])::before {
+  content: '';
+  position: absolute;
+  width: 18%;
+  height: 18%;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.point[data-legal],
+.point[data-removable] {
+  cursor: pointer;
+}
+
+.point:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: -2px;
+  z-index: 3;
+}
+
+.piece {
+  position: relative;
+  display: block;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  transition: transform 120ms ease-out;
+  z-index: 1;
+}
+
+.piece :global(.mill-piece) {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+
+/* The selected piece is lifted and outlined (shape, not only colour). */
+.point[data-selected] .piece {
+  transform: translateY(-8%) scale(1.08);
+  box-shadow:
+    0 0 0 3px var(--mark),
+    0 0 0 5px #1b1410,
+    0 6px 8px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece {
+    transition: none;
+  }
+}
+
+/* A legal destination: a dot with a dark rim. */
+.dot {
+  position: absolute;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: var(--mark);
+  border: 2px solid #1b1410;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* A piece that may be taken: a dashed ring around it. */
+.ring {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  border: 3px dashed #b3261e;
+  box-shadow: 0 0 0 2px #fff inset;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* The last move: corner brackets where it ended, a hollow diamond where it started. */
+.brackets {
+  --b: #1b1410;
+  position: absolute;
+  inset: 4%;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(var(--b), var(--b)) top left / 30% 3px no-repeat,
+    linear-gradient(var(--b), var(--b)) top left / 3px 30% no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / 30% 3px no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / 3px 30% no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / 30% 3px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / 3px 30% no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / 30% 3px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / 3px 30% no-repeat;
+}
+
+.fromMark {
+  position: absolute;
+  width: 34%;
+  height: 34%;
+  border: 2px solid #1b1410;
+  box-sizing: border-box;
+  transform: rotate(45deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* "Mill!" over the board for a moment; the line under the board says it to screen readers. */
+.banner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 8px 18px;
+  border: 3px solid #1b1410;
+  border-radius: 999px;
+  background: var(--mark, #ffd23f);
+  color: #1b1410;
+  font-size: clamp(20px, 6vw, 32px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  z-index: 4;
+  animation: pop 200ms ease-out;
+}
+
+@keyframes pop {
+  from {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    animation: none;
+  }
+}
+
+@media (max-width: 880px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .boardWrap {
+    width: 100%;
+  }
+}
+
+/* The landing-page demo board: nothing to press, nothing to focus. The portal card is 16 : 10: the demo is a
+   size container, and the square board follows its height. */
+.demo {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.demo .board {
+  width: min(88cqh, 92cqw);
+  height: auto;
+  min-width: 0;
+}
+
+.staticPoint {
+  pointer-events: none;
+}

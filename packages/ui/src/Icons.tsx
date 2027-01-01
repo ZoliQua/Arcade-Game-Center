@@ -302,6 +302,50 @@ export const IconWordguess = ({ size = 18, color = 'currentColor' }: IconProps) 
   </svg>
 );
 
+export const IconMill = ({ size = 18, color = 'currentColor' }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.3" strokeLinejoin="round">
+    {/* The board: three nested squares joined at the midpoints; three dots on one line form a mill. */}
+    <rect x="2.5" y="2.5" width="19" height="19" rx="0.6" />
+    <rect x="6.5" y="6.5" width="11" height="11" rx="0.5" />
+    <rect x="10" y="10" width="4" height="4" rx="0.3" />
+    <path d="M12 2.5V10M12 14v7.5M2.5 12H10M14 12h7.5" opacity="0.55" />
+    <circle cx="2.5" cy="2.5" r="1.7" fill={color} stroke="none" />
+    <circle cx="12" cy="2.5" r="1.7" fill={color} stroke="none" />
+    <circle cx="21.5" cy="2.5" r="1.7" fill={color} stroke="none" />
+  </svg>
+);
+
+export const IconDicepoker = ({ size = 18, color = 'currentColor' }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.4" strokeLinejoin="round">
+    {/* Two dice side by side, one raised and tilted: a three and a five, pips only, no fills. */}
+    <rect x="2" y="4" width="9.5" height="9.5" rx="2" transform="rotate(-12 6.75 8.75)" />
+    <g transform="rotate(-12 6.75 8.75)" fill={color} stroke="none">
+      <circle cx="4.6" cy="6.6" r="0.95" />
+      <circle cx="6.75" cy="8.75" r="0.95" />
+      <circle cx="8.9" cy="10.9" r="0.95" />
+    </g>
+    <rect x="12.5" y="10.5" width="9.5" height="9.5" rx="2" />
+    <g fill={color} stroke="none">
+      <circle cx="14.9" cy="12.9" r="0.95" />
+      <circle cx="19.6" cy="12.9" r="0.95" />
+      <circle cx="17.25" cy="15.25" r="0.95" />
+      <circle cx="14.9" cy="17.6" r="0.95" />
+      <circle cx="19.6" cy="17.6" r="0.95" />
+    </g>
+  </svg>
+);
+
+export const IconMissiledefense = ({ size = 18, color = 'currentColor' }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round">
+    {/* A dashed trail rising from the ground to a burst ring that catches it. */}
+    <path d="M3 21.5h18" opacity="0.55" />
+    <path d="M6 21l7.4-10.6" strokeDasharray="1.8 1.6" />
+    <circle cx="15.5" cy="7.5" r="4.6" />
+    <circle cx="15.5" cy="7.5" r="1.6" opacity="0.6" />
+    <path d="M15.5 1v1.4M22 7.5h-1.4M20.1 2.9l-1 1" opacity="0.55" />
+  </svg>
+);
+
 export const IconMenu = ({ size = 20 }: IconProps) => (
   <svg width={size} height={size} viewBox="0 0 24 24" {...stroke}>
     <path d="M4 7h16M4 12h16M4 17h16" />

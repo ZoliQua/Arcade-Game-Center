@@ -208,6 +208,39 @@ const GAMES = {
       await until(async () => !(await label(cell(p, '1. sor, 1. betű')))?.endsWith('üres'), 'letter not typed', 5000);
     },
   },
+  mill: {
+    what: 'tap an empty point',
+    act: async (p) => {
+      // Light (the player) places first; the tapped point then carries a piece.
+      const id = await p.locator('[data-point]:not([data-piece])').first().getAttribute('data-point');
+      const pt = p.locator(`[data-point="${id}"]`);
+      await pt.tap();
+      await until(async () => (await pt.getAttribute('data-piece')) !== null, 'piece not placed', 5000);
+    },
+  },
+  dicepoker: {
+    what: 'tap Roll',
+    act: async (p) => {
+      const roll = p.getByTestId('roll');
+      await until(() => roll.isEnabled(), 'Roll not offered to the player', 10000);
+      const before = await roll.textContent();
+      await roll.tap();
+      await until(async () => (await roll.textContent()) !== before, 'dice not rolled', 5000);
+    },
+  },
+  missiledefense: {
+    what: 'tap the sky',
+    act: async (p) => {
+      // The field label counts each site's ammo: a shot from the nearest site lowers one count.
+      const field = p.getByTestId('md-field');
+      await running(p);
+      const before = await label(field);
+      const box = await field.boundingBox();
+      if (!box) throw new Error('field not visible');
+      await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height * 0.35);
+      await until(async () => (await label(field)) !== before, 'no interceptor fired', 5000);
+    },
+  },
 };
 
 async function smoke(browser, base, id, shots) {
@@ -296,7 +329,7 @@ const args = process.argv.slice(2);
 const shots = args.find((a) => a.startsWith('--shots='))?.slice('--shots='.length);
 const wanted = args.filter((a) => !a.startsWith('--'));
 // Registry order (a plain object would list the numeric key '2048' first).
-const ORDER = ['tetris', 'snake', '2048', 'pacman', 'gomoku', 'tictactoe', 'breakout', 'invaders', 'connect4', 'nutsort', 'holdem', 'minesweeper', 'solitaire', 'ulti', 'snapszer', 'dama', 'sudoku', 'nonogram', 'reversi', 'mahjong', 'wordguess'];
+const ORDER = ['tetris', 'snake', '2048', 'pacman', 'gomoku', 'tictactoe', 'breakout', 'invaders', 'connect4', 'nutsort', 'holdem', 'minesweeper', 'solitaire', 'ulti', 'snapszer', 'dama', 'sudoku', 'nonogram', 'reversi', 'mahjong', 'wordguess', 'mill', 'dicepoker', 'missiledefense'];
 const ids = wanted.length ? wanted : ORDER;
 for (const id of ids) {
   if (!(id in GAMES)) {

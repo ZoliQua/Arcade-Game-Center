@@ -1,0 +1,42 @@
+.diagram {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  display: block;
+}
+
+.diagram :global(.dp-die-face) {
+  fill: #fbf8ef;
+  stroke: #3b2f1c;
+  stroke-width: 3;
+}
+
+.diagram :global(.dp-die-pip) {
+  fill: #1b1410;
+}
+
+.diagram :global(.dp-die-tooth) {
+  fill: #ffffff;
+  stroke: #1f5560;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.dental :global(.dp-die-face) {
+  fill: #e6f4f7;
+}
+
+.held :global(.dp-die-face) {
+  stroke: #1b1410;
+  stroke-width: 7;
+}
+
+.tag {
+  fill: currentColor;
+  font: 700 7px var(--font-mono, monospace);
+}
+
+.row {
+  font: 600 8px var(--font-sans, sans-serif);
+  fill: currentColor;
+}

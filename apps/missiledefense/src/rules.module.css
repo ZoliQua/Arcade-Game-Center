@@ -1,0 +1,21 @@
+.diagram {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  display: block;
+  border-radius: 8px;
+}
+
+.label {
+  font: 600 7.5px system-ui, sans-serif;
+}
+
+.points {
+  font: 700 9px system-ui, sans-serif;
+}
+
+.caption {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-dim);
+}

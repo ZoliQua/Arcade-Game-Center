@@ -41,6 +41,7 @@ export type PortalMessageKey =
   | 'tagSorting'
   | 'tagCards'
   | 'tagWord'
+  | 'tagDice'
   // Leaderboard
   | 'lbTitle'
   | 'loading'
@@ -107,7 +108,7 @@ export const PORTAL_MESSAGES: Messages<PortalMessageKey> = {
     titleLeaderboard: 'Leaderboard',
     titleSettings: 'Settings',
 
-    heroTitle: 'Twenty-one classics, one home.',
+    heroTitle: 'Twenty-four classics, one home.',
     heroBody:
       'Pick a game — every card below is the real game playing itself. Runs autosave, so you can leave mid-game and continue later; best scores and play time follow you across sessions.',
     gamesPlayed: 'Games played',
@@ -137,6 +138,7 @@ export const PORTAL_MESSAGES: Messages<PortalMessageKey> = {
     tagSorting: 'Sorting',
     tagCards: 'Cards',
     tagWord: 'Word',
+    tagDice: 'Dice',
 
     lbTitle: 'Best runs',
     loading: 'Loading…',
@@ -202,7 +204,7 @@ export const PORTAL_MESSAGES: Messages<PortalMessageKey> = {
     titleLeaderboard: 'Ranglista',
     titleSettings: 'Beállítások',
 
-    heroTitle: 'Huszonegy klasszikus egy helyen.',
+    heroTitle: 'Huszonnégy klasszikus egy helyen.',
     heroBody:
       'Válassz egy játékot – minden kártyán maga a valódi játék fut. A játszmák automatikusan mentődnek, így bármikor abbahagyhatod és később folytathatod; a rekordjaid és a játékidőd is megmaradnak.',
     gamesPlayed: 'Lejátszott játszmák',
@@ -232,6 +234,7 @@ export const PORTAL_MESSAGES: Messages<PortalMessageKey> = {
     tagSorting: 'Válogatós',
     tagCards: 'Kártya',
     tagWord: 'Szójáték',
+    tagDice: 'Kocka',
 
     lbTitle: 'Legjobb eredmények',
     loading: 'Betöltés…',
@@ -297,7 +300,7 @@ export const PORTAL_MESSAGES: Messages<PortalMessageKey> = {
     titleLeaderboard: 'Bestenliste',
     titleSettings: 'Einstellungen',
 
-    heroTitle: 'Einundzwanzig Klassiker unter einem Dach.',
+    heroTitle: 'Vierundzwanzig Klassiker unter einem Dach.',
     heroBody:
       'Such dir ein Spiel aus – auf jeder Karte unten spielt sich das echte Spiel selbst. Alles wird automatisch gespeichert: Hör mittendrin auf und mach später weiter. Bestwerte und Spielzeit bleiben dir erhalten.',
     gamesPlayed: 'Gespielte Runden',
@@ -327,6 +330,7 @@ export const PORTAL_MESSAGES: Messages<PortalMessageKey> = {
     tagSorting: 'Sortieren',
     tagCards: 'Karten',
     tagWord: 'Wortspiel',
+    tagDice: 'Würfel',
 
     lbTitle: 'Bestleistungen',
     loading: 'Wird geladen…',
@@ -407,6 +411,7 @@ const TAG_KEYS: Record<string, PortalMessageKey> = {
   Sorting: 'tagSorting',
   Cards: 'tagCards',
   Word: 'tagWord',
+  Dice: 'tagDice',
 };
 
 /** The registry's English genre tag in `lang` (unknown tags are shown as they are). */
