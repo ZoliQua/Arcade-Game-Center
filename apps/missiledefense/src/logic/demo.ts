@@ -12,6 +12,11 @@ export const DEMO_CLEAR_FRAMES = 20;
 export const DEMO_OVER_FRAMES = 30;
 /** The demo starts over with the next seed once this wave is cleared, so the portal card loops in a few minutes. */
 export const DEMO_LAST_WAVE = 5;
+/**
+ * The demo pilot holds fire until a missile has come down to this height, so the bursts happen in the open sky of the
+ * landing card instead of at its top edge (the real game has no such rule).
+ */
+export const DEMO_ENGAGE_Y = 110;
 
 const SCORING = scoringFor();
 
@@ -49,7 +54,10 @@ export function demoFrame(sim: DemoSim): DemoSim {
   const targeted = new Set(sim.targeted);
   let shots = sim.shots;
   for (let i = 0; i < DEMO_TICKS_PER_FRAME && s.phase === 'playing'; i += 1) {
-    const shot = chooseShot(s, targeted);
+    // Missiles still above the engage line count as handled for this tick.
+    const wait = new Set(targeted);
+    for (const m of s.missiles) if (m.y < DEMO_ENGAGE_Y) wait.add(m.id);
+    const shot = chooseShot(s, wait);
     if (shot) {
       const r = fire(s, shot.x, shot.y, shot.site);
       if (r.fired) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_CLEAR_FRAMES, DEMO_LAST_WAVE, DEMO_OVER_FRAMES, DEMO_TICKS_PER_FRAME, demoFrame, freshDemo, type DemoSim } from './demo';
+import { DEMO_CLEAR_FRAMES, DEMO_ENGAGE_Y, DEMO_LAST_WAVE, DEMO_OVER_FRAMES, DEMO_TICKS_PER_FRAME, demoFrame, freshDemo, type DemoSim } from './demo';
 import { GROUND_Y } from './constants';
 import { newRun, waveSpec } from './waves';
 
@@ -74,11 +74,42 @@ describe('demoFrame', () => {
     const base = freshDemo(1);
     const s: DemoSim = {
       ...base,
-      state: { ...base.state, spawnQueue: [], missiles: [{ id: 77, x0: 160, y0: 0, x: 160, y: 60, tx: 160, ty: GROUND_Y, speed: 0.35, splitAt: null }] },
+      state: { ...base.state, spawnQueue: [], missiles: [{ id: 77, x0: 160, y0: 0, x: 160, y: DEMO_ENGAGE_Y + 10, tx: 160, ty: GROUND_Y, speed: 0.35, splitAt: null }] },
     };
     const next = demoFrame(s);
     expect(next.shots).toBe(1);
     expect(next.targeted.has(77)).toBe(true);
     expect(demoFrame(next).shots).toBe(1);
+  });
+
+  it('holds fire until a missile is below the engage line, so the fight shows inside the landing card', () => {
+    expect(DEMO_ENGAGE_Y).toBeGreaterThan(60);
+    const base = freshDemo(1);
+    const high: DemoSim = {
+      ...base,
+      state: { ...base.state, spawnQueue: [], missiles: [{ id: 5, x0: 160, y0: 0, x: 160, y: DEMO_ENGAGE_Y - 20, tx: 160, ty: GROUND_Y, speed: 0.35, splitAt: null }] },
+    };
+    expect(demoFrame(high).shots).toBe(0);
+    // Once it has come down past the line, it is shot.
+    let s = high;
+    let frames = 0;
+    while (s.shots === 0 && frames < 200) {
+      s = demoFrame(s);
+      frames += 1;
+    }
+    expect(s.shots).toBe(1);
+    expect(s.state.missiles[0].y).toBeGreaterThanOrEqual(DEMO_ENGAGE_Y);
+  });
+
+  it('still defends: wave 5 of the demo ends with a city standing', () => {
+    let s = freshDemo(1);
+    let frames = 0;
+    while (!(s.state.wave === DEMO_LAST_WAVE && s.state.phase !== 'playing') && s.state.phase !== 'over' && frames < 40000) {
+      s = demoFrame(s);
+      frames += 1;
+    }
+    expect(s.state.wave).toBe(DEMO_LAST_WAVE);
+    expect(s.state.phase).not.toBe('over');
+    expect(s.state.cities.some(Boolean)).toBe(true);
   });
 });
