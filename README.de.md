@@ -9,9 +9,9 @@
 
 [English](README.md) · **Deutsch** · [Magyar](README.hu.md)
 
-Ein Portal für einundzwanzig Browserspiele — **Tetris, Snake, 2048, Pac-Man, Gomoku, Tic-Tac-Toe, Breakout, Space Invaders,
+Ein Portal für vierundzwanzig Browserspiele — **Tetris, Snake, 2048, Pac-Man, Gomoku, Tic-Tac-Toe, Breakout, Space Invaders,
 Vier gewinnt (Connect Four), Nut Sort, Texas Hold'em, Minesweeper, Solitaire, Ulti, Snapszer (Schnapsen), Dame (Checkers), Sudoku,
-Nonogramm, Reversi, Mahjong-Solitär und Worträtsel** — mit einem
+Nonogramm, Reversi, Mahjong-Solitär, Worträtsel, Mühle, Würfelpoker und Raketenabwehr** — mit einem
 Designsystem, einem Punktemodell, Autospeichern & Fortsetzen, laufenden Attract-Mode-Demos auf der Startseite und einer
 globalen Bestenliste. In jedem Spiel sind die Regeln nur einen Tipp entfernt, du kannst jede Runde vorzeitig beenden und
 trotzdem in die Bestenliste kommen, und auf dem Handy spielt sich alles per Touch und im Vollbild. Jedes Spiel ist
@@ -68,6 +68,9 @@ Live: **https://dulzoltan.hu/arcade/**
 | 🌓 Reversi | [Reversi-Game](https://github.com/ZoliQua/Reversi-Game) | Strategie — wende die Steine des Gegners auf dem 8×8-Brett, α-β-KI in drei Stufen oder ein Freund, Passen wird erkannt, Zurücknehmen auf leicht | `apps/reversi` |
 | 🀫 Mahjong-Solitär | [Mahjong-Solitaire-Game](https://github.com/ZoliQua/Mahjong-Solitaire-Game) | Puzzle — 144 gestapelte Steine in fünf Layouts, jede Verteilung lösbar, Tipp, Zurücknehmen und ein Mischen, das nie ein totes Brett hinterlässt | `apps/mahjong` |
 | 🔤 Worträtsel | [Word-Guess-Game](https://github.com/ZoliQua/Word-Guess-Game) | Wortspiel — errate das Fünf-Buchstaben-Wort in sechs Versuchen auf Englisch, Ungarisch oder Deutsch, Markierung mit Symbol und Farbe, ein Zahn-Wortsatz | `apps/wordguess` |
+| ⭕ Mühle | [Mill-Game](https://github.com/ZoliQua/Mill-Game) | Strategie — Neun-Männer-Mühle: setzen, ziehen und springen, Mühlen schließen und Steine schlagen gegen drei KI-Stufen oder einen Freund | `apps/mill` |
+| 🎲 Würfelpoker | [Dice-Poker-Game](https://github.com/ZoliQua/Dice-Poker-Game) | Würfel — fünf Würfel, drei Würfe, ein Block mit 13 Zeilen, allein oder gegen drei KI-Stufen; gehaltene Würfel mit Form und Text markiert | `apps/dicepoker` |
+| 🚀 Raketenabwehr | [Missile-Defense-Game](https://github.com/ZoliQua/Missile-Defense-Game) | Shooter — schieße Abfangraketen von drei Stellungen und sprenge die fallenden Raketen, bevor sie deine sechs Städte treffen, endlose Wellen | `apps/missiledefense` |
 
 ## ✨ Funktionen
 
@@ -79,7 +82,7 @@ Live: **https://dulzoltan.hu/arcade/**
 - 🏆 **Ein Punktemodell** — jede beendete Runde wird genau einmal nach denselben Regeln erfasst (Bestwert, Spiele, Siege, Gesamtpunkte, Spielzeit); Duellspiele teilen sich eine Formel für Rundenpunkte
 - 🧭 **Hash-Routing** — `#/play/snake`, `#/leaderboard`, `#/settings`: Neuladen, Lesezeichen und der Zurück-Knopf funktionieren einfach
 - 🌍 **Drei Sprachen** — Englisch, Ungarisch und Deutsch in jedem Spiel und im Portal, über die obere Leiste oder die Einstellungen; `?lang=en|hu|de` übergibt die Sprache per Link, und Zahlen folgen der Gruppierung der Sprache
-- 🦷 **Zahnmodus** — ein Schalter „Fogas mód“ / "Dental mode" / „Zahnmodus“, standardmäßig aus (oder `?dental=1`), gemeinsam für das Portal und alle einundzwanzig Spiele, jedes neu eingekleidet mit Zähnen, Zahnbürsten und Zahnpasta; nur Darstellung
+- 🦷 **Zahnmodus** — ein Schalter „Fogas mód“ / "Dental mode" / „Zahnmodus“, standardmäßig aus (oder `?dental=1`), gemeinsam für das Portal und alle vierundzwanzig Spiele, jedes neu eingekleidet mit Zähnen, Zahnbürsten und Zahnpasta; nur Darstellung
 - 🌗 **Ein Designsystem** — Tokens und `arc-*`-Komponenten, gemeinsam für Portal und alle Spiele, dunkles & helles Theme (**T**), über Tabs hinweg synchron
 - 📊 **Live-Kopfzeile** — Status, Punkte und Spielzeit kommen direkt aus dem laufenden Spiel
 - 🌍 **Globale Bestenliste** — kleine PHP- + MySQL-API mit Rate-Limit und Plausibilitätsgrenzen
@@ -103,6 +106,7 @@ apps/
   portal/        @arcade/portal    die Vite-App für die Spieler (Startseite, Spielen, Bestenliste, Einstellungen)
   tetris/ snake/ 2048/ pacman/ gomoku/ tictactoe/ breakout/ invaders/ connect4/ nutsort/ holdem/
   minesweeper/ solitaire/ ulti/ snapszer/ dama/ sudoku/ nonogram/ reversi/ mahjong/ wordguess/
+  mill/ dicepoker/ missiledefense/
                  @arcade/<id>      Spiegel jedes eigenständigen Repos: src/, index.html, public/, vite.config.ts
 packages/
   kit/           @arcade/kit       gemeinsame Laufzeit: Statistik, Spielstände, Theme, Hooks, Touch, Vollbild, Regeln, Beenden, ungarisches Blatt, arcade.css

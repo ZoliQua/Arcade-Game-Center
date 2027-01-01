@@ -3,6 +3,36 @@
 All notable changes to Arcade-Game-Center. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning: [SemVer](https://semver.org/).
 
+## [3.5.0] — 2027-01-01
+
+### Added
+- **Mill**, **Dice poker** and **Missile defence** join the arcade (twenty-four games), each from its own standalone repo
+  (v1.0.0) ([Mill-Game](https://github.com/ZoliQua/Mill-Game),
+  [Dice-Poker-Game](https://github.com/ZoliQua/Dice-Poker-Game),
+  [Missile-Defense-Game](https://github.com/ZoliQua/Missile-Defense-Game)) mirrored into `apps/mill`, `apps/dicepoker` and
+  `apps/missiledefense`:
+  - Mill („Malom”, „Mühle”): nine men's morris on 24 points — place, slide and fly, mills take a piece, repetition and
+    fifty-move draws, three AI levels (the medium and hard ones use no randomness) or a friend; undo on easy.
+  - Dice poker („Kockapóker”, „Würfelpoker”): five dice, up to three rolls a turn, a 13-row score sheet with the upper
+    bonus, alone or against three AI levels; held dice are marked by position and a „Held” tag as well as colour.
+  - Missile defence („Rakétavédelem”, „Raketenabwehr”): a canvas field with three launch sites and six cities, interceptors
+    that burst where you aim, endless faster waves with splitting missiles and a growing multiplier.
+- Kit registry entries and `--game-*` accent tokens (added on 2026-12-29), the new `Dice` genre tag („Kocka”, „Würfel”);
+  sidebar / card icons `IconMill` (three nested squares with a mill of three dots), `IconDicepoker` (two dice with pips) and
+  `IconMissiledefense` (a dashed trail and a burst ring), outlines only so they fit both themes.
+- `arcade-api`: `max_score` caps for `mill` (1,500), `dicepoker` (1,000) and `missiledefense` (999,999).
+- `scripts/mobile-smoke.mjs` covers the three new games (tap an empty point, tap Roll, tap the sky): 24 games.
+
+### Changed
+- Landing headline „Huszonnégy klasszikus egy helyen.” / "Twenty-four classics, one home." / „Vierundzwanzig Klassiker unter
+  einem Dach.”; package and page descriptions list all twenty-four games. Portal version 3.5.
+- The twenty-one existing games are mirrored at their patch releases (vendored kit with the three new registry entries and the
+  Dice tag, family table with twenty-four games): Tetris 1.3.4, Snake 2.3.4, 2048 1.3.4, Pac-Man 1.3.4, Gomoku 2.3.4,
+  Tic-Tac-Toe 2.3.4, Breakout 1.2.4, Space Invaders 1.2.4, Connect Four 1.2.6, Nut Sort 1.2.6, Texas Hold'em 1.2.6,
+  Minesweeper 1.1.6, Solitaire 1.1.6, Ulti 1.1.4, Snapszer 1.0.4, Checkers 1.0.5, Sudoku 1.0.5, Nonogram 1.0.5, Reversi 1.0.2,
+  Mahjong solitaire 1.0.2, Word guess 1.0.2.
+- `scripts/sync-games.mjs`: the three new ids are no longer pending; every registered game needs its sibling repo.
+
 ## [3.4.1] — 2026-12-28
 
 ### Fixed

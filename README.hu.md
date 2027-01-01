@@ -9,9 +9,9 @@
 
 [English](README.md) · [Deutsch](README.de.md) · **Magyar**
 
-Egy portál huszonegy böngészős játékhoz — **Tetris, Snake, 2048, Pac-Man, Amőba (Gomoku), Tic-Tac-Toe, Breakout, Space
+Egy portál huszonnégy böngészős játékhoz — **Tetris, Snake, 2048, Pac-Man, Amőba (Gomoku), Tic-Tac-Toe, Breakout, Space
 Invaders, Négy a sorban (Connect Four), Nut Sort, Texas Hold'em, Aknakereső (Minesweeper), Pasziánsz (Solitaire), Ulti,
-Snapszer, Dáma (Checkers), Szudoku, Nonogram, Reversi, Mahjong pasziánsz és Szókitaláló** — egy dizájnrendszerrel, egy pontozási modellel, automatikus mentéssel és folytatással, a kezdőlapon élő
+Snapszer, Dáma (Checkers), Szudoku, Nonogram, Reversi, Mahjong pasziánsz, Szókitaláló, Malom, Kockapóker és Rakétavédelem** — egy dizájnrendszerrel, egy pontozási modellel, automatikus mentéssel és folytatással, a kezdőlapon élő
 bemutató demókkal és globális ranglistával. Minden játékban egy koppintásra ott a szabály, bármelyik menetet befejezheted
 idő előtt úgy, hogy a pontod felkerüljön a ranglistára, telefonon pedig minden érintéssel és teljes képernyőn játszható.
 Minden játék a **saját repójában** is megvan, és önállóan is buildelhető és futtatható.
@@ -67,6 +67,9 @@ Minden játék a **saját repójában** is megvan, és önállóan is buildelhet
 | 🌓 Reversi | [Reversi-Game](https://github.com/ZoliQua/Reversi-Game) | Stratégia — fordítsd át az ellenfél korongjait a 8×8-as táblán, α-β gépi ellenfél három szinten vagy barát ellen, passzok kezelése, visszavonás könnyű szinten | `apps/reversi` |
 | 🀫 Mahjong pasziánsz | [Mahjong-Solitaire-Game](https://github.com/ZoliQua/Mahjong-Solitaire-Game) | Logikai — 144 egymásra rakott lap öt elrendezésben, minden leosztás megoldható, tipp, visszavonás és keverés, amely sosem hagy holtállást | `apps/mahjong` |
 | 🔤 Szókitaláló | [Word-Guess-Game](https://github.com/ZoliQua/Word-Guess-Game) | Szójáték — találd ki az ötbetűs szót hat próbából angolul, magyarul vagy németül, színnel és szimbólummal jelölt tippek, fogászati szókészlet | `apps/wordguess` |
+| ⭕ Malom | [Mill-Game](https://github.com/ZoliQua/Mill-Game) | Stratégia — a kilenc bábus malomjáték: lerakás, tolás és repülés, malmok és levétel három gépi szint vagy egy barát ellen | `apps/mill` |
+| 🎲 Kockapóker | [Dice-Poker-Game](https://github.com/ZoliQua/Dice-Poker-Game) | Kocka — öt kocka, három dobás, tizenhárom soros pontlap, egyedül vagy három gépi szint ellen; a tartott kockát alak és felirat is jelzi | `apps/dicepoker` |
+| 🚀 Rakétavédelem | [Missile-Defense-Game](https://github.com/ZoliQua/Missile-Defense-Game) | Lövöldözős — lődd ki az elfogó rakétákat három állásból, és robbantsd fel a hulló rakétákat, mielőtt elérik a hat városodat, végtelen hullámokban | `apps/missiledefense` |
 
 ## ✨ Funkciók
 
@@ -78,7 +81,7 @@ Minden játék a **saját repójában** is megvan, és önállóan is buildelhet
 - 🏆 **Egy pontozási modell** — minden befejezett menetet pontosan egyszer, ugyanazokkal a szabályokkal rögzít (rekord, játszmák, győzelmek, összpontszám, játékidő); a párbajjátékok egy közös körpont-képletet használnak
 - 🧭 **Hash alapú útvonalak** — `#/play/snake`, `#/leaderboard`, `#/settings`: az újratöltés, a könyvjelzők és a vissza gomb egyszerűen működnek
 - 🌍 **Három nyelv** — angol, magyar és német minden játékban és a portálban, a felső sávból vagy a beállításokból; a `?lang=en|hu|de` linkből is átadja a nyelvet, a számok pedig a nyelv szerinti tagolást követik
-- 🦷 **Fogas mód** — egy „Fogas mód” / "Dental mode" / „Zahnmodus” kapcsoló, alapból kikapcsolva (vagy `?dental=1`), közös a portálban és mind a huszonegy játékban; mindegyik fogakat, fogkeféket és fogkrémet kap; csak a megjelenés változik
+- 🦷 **Fogas mód** — egy „Fogas mód” / "Dental mode" / „Zahnmodus” kapcsoló, alapból kikapcsolva (vagy `?dental=1`), közös a portálban és mind a huszonnégy játékban; mindegyik fogakat, fogkeféket és fogkrémet kap; csak a megjelenés változik
 - 🌗 **Egy dizájnrendszer** — tokenek és `arc-*` komponensek közösen a portálban és minden játékban, sötét és világos téma (**T**), a lapok között szinkronban
 - 📊 **Élő fejléc** — az állapot, a pontszám és a menetidő egyenesen a futó játékból jön
 - 🌍 **Globális ranglista** — kis PHP + MySQL API kéréskorláttal és ésszerűségi plafonokkal
@@ -102,6 +105,7 @@ apps/
   portal/        @arcade/portal    a játékosoknak szóló Vite-alkalmazás (kezdőlap, játék, ranglista, beállítások)
   tetris/ snake/ 2048/ pacman/ gomoku/ tictactoe/ breakout/ invaders/ connect4/ nutsort/ holdem/
   minesweeper/ solitaire/ ulti/ snapszer/ dama/ sudoku/ nonogram/ reversi/ mahjong/ wordguess/
+  mill/ dicepoker/ missiledefense/
                  @arcade/<id>      minden önálló repó tükre: src/, index.html, public/, vite.config.ts
 packages/
   kit/           @arcade/kit       közös futtatókörnyezet: statisztika, mentések, téma, hookok, érintés, teljes képernyő, szabályok, befejezés, magyar kártya, arcade.css

@@ -25,6 +25,30 @@ server rewrites.
 
 The first request creates the table automatically.
 
+### Upgrading to v3.5 (twenty-four games)
+
+Add Mill, Dice poker and Missile defence to the live `_config.php` `max_score` map, otherwise their scores are rejected with
+`unknown_game` (Mill: a hard win keeping all nine pieces, the arcade cap; Dice poker: the game-wide cap of a sheet total plus the
+win bonus against the AI; Missile defence: endless waves, the run-wide score cap):
+
+```php
+'mill'           => 1500,
+'dicepoker'      => 1000,
+'missiledefense' => 999999,
+```
+
+The live server still runs v3.2.0 (v3.3.x and v3.4.x were never deployed), so add the six earlier lines below in the same step
+(`dama`, `sudoku`, `nonogram` from v3.3 and `reversi`, `mahjong`, `wordguess` from v3.4): nine new `max_score` entries in all.
+
+Upload the whole `apps/portal/dist/` (`--delete` replaces the old bundle); the ready-made bundle is
+`arcade-deploy/arcade-v3.5.0/` (also `arcade-v3.5.0.zip`, notes with all nine `max_score` lines in
+`arcade-v3.5.0-config-notes.txt`). Before uploading, run the headless iPhone smoke run over the build:
+
+```bash
+npm run build
+CHROMIUM_PATH=/path/to/chrome-headless-shell node scripts/mobile-smoke.mjs   # 24 lines, all OK
+```
+
 ### Upgrading to v3.4 (twenty-one games)
 
 Add Reversi, Mahjong solitaire and Word guess to the live `_config.php` `max_score` map, otherwise their scores are rejected
@@ -190,5 +214,5 @@ credentials stay the same once `api/` (with `_config.php`) is copied server-side
    browsers. Leave the old `api/` in place; removing it is a manual decision.
 5. Browser data (local stats, autosaves, nickname, settings) is **not** migrated — it is stored per origin, so
    players start fresh on the new domain. The server-side leaderboard is kept (same database, same credentials).
-6. Verify live: the landing page lists all twenty-one games and the demos animate, a game plays, a leaderboard GET
+6. Verify live: the landing page lists all twenty-four games and the demos animate, a game plays, a leaderboard GET
    answers for every game id, `api/_config.php` returns 403, Google Tag Manager loads, no console errors.
