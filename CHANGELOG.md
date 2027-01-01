@@ -33,6 +33,13 @@ versioning: [SemVer](https://semver.org/).
   Mahjong solitaire 1.0.2, Word guess 1.0.2.
 - `scripts/sync-games.mjs`: the three new ids are no longer pending; every registered game needs its sibling repo.
 
+### Fixed
+- Mill: a restored game with the AI's removal pending picks the piece in an effect, not during render, so pressing Resume
+  no longer stalls for about 400 ms; the dashed ring still marks the piece that is taken.
+- Missile defence: on a phone in landscape (844 × 390) the field sits beside the title, stats and sidebar, so the whole
+  field with the ground row fits the screen (the field's width floor is 200 px, was 260); a tap below the aim line with no
+  ammo left says „No ammo”, not „Too low”.
+
 ## [3.4.1] — 2026-12-28
 
 ### Fixed
